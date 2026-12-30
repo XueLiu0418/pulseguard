@@ -6,7 +6,7 @@ import {kitDownload} from './localtools.js';
 import {records,jobProgress} from './run_history.js';
 let s,api,apply,session,wait=null,seen='',active=false,error='',monitor='',generation=0;
 import {studyFile} from './resource.js';
-const local=()=>location.hostname==='127.0.0.1'&&location.protocol==='http:';
+import {ready as local,transport} from './station.js';
 const match=(q,v)=>q.length===v.length&&q.every((a,i)=>Math.abs(a-v[i])<1e-9);
 const badge=d=>d.name==='original'?L('原始仿真','Original run'):d.name==='roi20'?L('20% 阈值复算','20% threshold run'):d.name==='local'?L('本机求解','Local solve'):L('导入结果','Imported field');
 const role=i=>i?L('输入','Supplied'):L('通用','Generic');
@@ -14,7 +14,7 @@ const msg=e=>({'409':L('本机正在处理另一项任务。','A different local
 async function request(key,payload){
  if(!local())throw Error('host');
  const h={'Content-Type':'application/json'};if(session?.token)h['X-PulseGuard']=session.token;
- const res=await fetch('/_pg/'+key,{cache:'no-store',credentials:'omit',headers:h,...(payload?{method:'POST',body:JSON.stringify(payload)}:{})});
+ const res=await transport(key,{cache:'no-store',credentials:'omit',headers:h,...(payload?{method:'POST',body:JSON.stringify(payload)}:{})});
  if(!res.ok)throw Error(String(res.status));
  return key.startsWith('result/')?res.arrayBuffer():res.json()
 }
@@ -28,7 +28,7 @@ export function idealPanel(m){
  <p class="fine gap-sm">${L('调用同一理想分叉模型，对通用波形和输入波形分别求解两拍。末周期保留 20 个时相，每相重新计算射流方向、压力和流量。','Solve two beats on the same idealized model for each inflow. Review 20 final-cycle phases with jet direction, pressure and flow.')}</p>
  <div class="row">${btn('ic-save',L('导出任务','Export job'),'download','tiny',m.stale?'disabled':'')}${btn('ic-open',L('导入任务或结果','Import job or result'),'upload','tiny')}<input id="ic-in" type="file" hidden accept=".pgideal,.pgidealflow"></div>
  ${kitDownload()}<div id="ic-local" aria-live="polite" class="gap-sm"></div>
- <details class="gap-sm"><summary>${L('运行方法与质控','Protocol and quality checks')}</summary><p>${L('本机版可直接运行，公网版将 .pgideal 拖到工具包的 Ideal.cmd，完成后导入 result.pgidealflow。P2/P1，每拍 80 步，端口、入口或周期偏差达到 1%，或局部净流比达到 5% 将提示复核。这些是工程预警。','Run locally or drop .pgideal on Ideal.cmd in the local kit. Import result.pgidealflow. P2/P1 uses 80 steps per beat. The port, inlet and cycle checks flag 1%, and the local check flags 5%. These are engineering alerts.')}</p></details>
+ <details class="gap-sm"><summary>${L('运行方法与质控','Protocol and quality checks')}</summary><p>${L('通过「全部工具」连接本机后可直接运行，也可将 .pgideal 拖到工具包的 Ideal.cmd，完成后导入 result.pgidealflow。P2/P1，每拍 80 步，端口、入口或周期偏差达到 1%，或局部净流比达到 5% 将提示复核。这些是工程预警。','Connect from All tools or drop .pgideal on Ideal.cmd in the local kit. Import result.pgidealflow. P2/P1 uses 80 steps per beat. The port, inlet and cycle checks flag 1%, and the local check flags 5%. These are engineering alerts.')}</p></details>
  ${d?`<div id="ic-details" class="gap"><b>${badge(d)}</b><p class="fine">${d.a.nodes.toLocaleString()} ${L('顶点','vertices')} · ${d.a.tets.toLocaleString()} ${L('四面体','tetrahedra')} · ${L('颈面','neck')} x = 1.72 mm</p>
  ${d.a.fields.map((q,i)=>`<b>${role(i)}</b>${describe(q,d.fields[i])}`).join('')}
  <p class="fine">${L('固定网络瘤囊内 ','Matched ')}${d.a.match.length} / ${d.a.frozen_sac} ${L('个顶点与仿真坐标一致，容差 0.00001 mm。速度误差仅计这些点。方向比较使用相同的 800 个颈面采样点。','network sac vertices within 0.00001 mm. Velocity errors use the matched points. Angles use the same 800 neck samples.')}</p>
@@ -94,6 +94,7 @@ async function loadRun(row,auto=false){
 }
 async function refresh(){
  clearTimeout(wait);
+ if(!local())session=null;
  if(!local()||S.page!=='predict'){controls();return}
  try{
   const x=await request('session');session=x.records&&'idealRun' in x?x:null;

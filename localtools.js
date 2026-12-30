@@ -1,5 +1,6 @@
 import {L,F,toast,data,save,btn} from './core.js';
-export const kitDownload=()=>`<div class="gap-sm">${btn('get-tools',L('下载本机计算工具','Get local tools'),'download','text')}<span class="fine"> · Windows · Python · ZIP</span></div>`;
+import {native,linked} from './station.js';
+export const kitDownload=()=>`<div class="gap-sm pgkit">${!native()?btn('ws-connect',linked()?L('已连接本机','Local connection'):L('连接本机','Connect locally'),'monitor','tiny'):''} ${btn('get-tools',L('下载本机计算工具','Get local tools'),'download','text')}<span class="fine"> · Windows · Python · ZIP</span></div>`;
 export async function fetchKit(el){
  el.disabled=true;
  try{

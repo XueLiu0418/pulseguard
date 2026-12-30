@@ -4,12 +4,12 @@ import {kitDownload} from './localtools.js';
 import {records,jobProgress} from './run_history.js';
 import {openPacket,jobFor,sameInput} from './packet.js';
 let session=null,tracking=null,task=null,last=null,notified='',watcher=null;
-const local=()=>location.hostname==='127.0.0.1'&&location.protocol==='http:';
+import {ready as local,transport} from './station.js';
 const idle=()=>task?.status!=='running';
 function possible(s){return s&&!s.stale&&s.m&&s.id===s.m.id&&!['general','measured'].includes(s.source)}
 function job(s){return jobFor(s.m,s.q)}
 async function get(route,opts={}){
- const r=await fetch('/_pg/'+route,{cache:'no-store',...opts,headers:{'X-PulseGuard':session?.token||'','Content-Type':'application/json'}});
+ const r=await transport(route,{cache:'no-store',...opts,headers:{'X-PulseGuard':session?.token||'','Content-Type':'application/json'}});
  if(!r.ok)throw Error(String(r.status));
  return route.startsWith('result/')?r.arrayBuffer():r.json()
 }
@@ -35,7 +35,7 @@ export function bridgeCard(st){
  ${kitDownload()}
  <div id="pg-live" class="gap-sm" aria-live="polite"></div>
  <details class="gap-sm"><summary>${L('如何复算','How to recompute')}</summary>
- <p class="fine">${L('使用本地版可直接调用已授权的 COMSOL。公网版可导出 .pgjob，拖至本地版的 Solve.cmd，完成后将 .pgflow 载入同一血管。程序会核对网格和流量并校验字段，原始文件保留在本机。','In the local edition, run a licensed COMSOL installation directly. From a hosted session, export a .pgjob, drop it on Solve.cmd in the local kit, then import the resulting .pgflow here on the same anatomy. Mesh, waveform and fields are checked locally.')}</p></details></section>`
+ <p class="fine">${L('从「全部工具」连接本机后可直接使用已授权的 COMSOL。也可以导出 .pgjob，拖至本地版的 Solve.cmd，完成后将 .pgflow 载入同一血管。程序会核对网格和流量并校验字段，原始文件保留在本机。','Connect to a licensed COMSOL installation from All tools. Alternatively, export a .pgjob, drop it on Solve.cmd in the local kit, then import the resulting .pgflow here on the same anatomy. Mesh, waveform and fields are checked locally.')}</p></details></section>`
 }
 export async function referenceFor(m,a,q){
  if(last&&last.job.id===m.id&&sameInput(last.job.q_ml_s,q))return last;
@@ -59,7 +59,7 @@ function msg(e){
 function display(){
  const el=$('#pg-live'),s=tracking?.s;
  if(!el||!s||S.page!=='fold')return;
- if(!session?.solver){el.innerHTML='<p class="fine">'+(local()?L('未检测到可用求解器，仍可交换文件。','No local solver detected. File exchange is available.'):L('在线版通过文件与本机求解器交换结果。','Online access uses file exchange with the local solver.'))+'</p>';return}
+ if(!session?.solver){el.innerHTML='<p class="fine">'+(local()?L('未检测到可用求解器，仍可交换文件。','No local solver detected. File exchange is available.'):L('可连接本机求解器，或用文件交换结果。','Connect to a local solver or use the file workflow.'))+'</p>';return}
  let h='';
  if(session?.busy&&idle())h+='<p class="fine">'+L('本机另一项构网或求解任务正在运行。','Another local mesh or solve is active.')+'</p>';
  if(!idle()){
@@ -87,7 +87,7 @@ async function loadFile(b,origin,seal,auto=false){
 }
 async function check(){
  clearTimeout(watcher);watcher=null;
- if(!local())return display();
+ if(!local()){session=null;task=null;return display()}
  try{
    if(!session||idle()){
      const z=await get('session');

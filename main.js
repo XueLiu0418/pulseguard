@@ -1,3 +1,4 @@
+import {toolsButton,workspaceAction,initWorkspaces} from './workspaces.js';
 import {guideAction,guideLeave,guideControl} from './guide.js';
 import {evidence,notice,dependencies} from './evidence.js';
 import {openOperator} from './query.js';
@@ -19,7 +20,7 @@ function header(){
  $('#skip').textContent=L('跳至内容','Skip to content');
  $('#bar').innerHTML=`<div class="top wrap"><a href="#flow" class="brand"><img src="mark.svg?v=2" alt="" width="37" height="37">PulseGuard</a>
  <nav aria-label="${L('研究工具','Research tools')}">${NAV.map(k=>`<a href="#${k}" class="tab ${(k===S.page||k==='fold'&&['predict','aneug'].includes(S.page)||k==='results'&&S.page==='tour'||k==='image'&&S.page==='mesh'||k==='cohort'&&S.page==='cmha'||k==='paired'&&S.page==='ptv')?'on':''}" ${(k===S.page||k==='fold'&&['predict','aneug'].includes(S.page)||k==='results'&&S.page==='tour'||k==='image'&&S.page==='mesh'||k==='cohort'&&S.page==='cmha'||k==='paired'&&S.page==='ptv')?'aria-current="page"':''}>${nameOf(k)}</a>`).join('')}</nav>
- <div class="tools">${guideControl()}<a href="#config" class="back" aria-label="${L('参数提取','Extract')}" title="${L('参数提取','Extract')}">${I('file-text',15)} <span>${L('参数提取','Extract')}</span></a><span class="divider"></span>
+ <div class="tools">${toolsButton()}${guideControl()}<a href="#config" class="back" aria-label="${L('参数提取','Extract')}" title="${L('参数提取','Extract')}">${I('file-text',15)} <span>${L('参数提取','Extract')}</span></a><span class="divider"></span>
  ${icons('theme',S.dark?'sun':'moon',L('切换外观','Change theme'))}<button class="lang" data-act="lang" aria-label="${L('Switch to English','切换成中文')}">${I('languages',17)}${L('EN','中文')}</button></div></div>`;
  $('#footer').innerHTML=`<span>PulseGuard　 ${L('公开科研数据，仅供研究和教学，不能用于诊疗。','Public research data for research and education only. No clinical use.')}</span><div class="row"><a href="#tour">${L('研究导览','Study walkthrough')} ${I('arrow-up-right',14)}</a><a href="#rules">${L('数据与方法','Data and methods')} ${I('arrow-up-right',14)}</a></div>`;
 }
@@ -140,6 +141,7 @@ function screenshot(){
 }
 async function action(el,e){
  const k=el.dataset.act,v=el.dataset.v;
+ if(k.startsWith('ws-'))return workspaceAction(k,api);
  if(k==='note-compare'||k==='note-unpin')return (await import('./study_note.js')).noteAction(k,api);
  if(k==='get-tools')return (await import('./localtools.js')).fetchKit(el);
  if(k==='close'){$('#dialog').close();return}
@@ -211,5 +213,6 @@ window.addEventListener('hashchange',()=>render(true));
 window.addEventListener('resize',()=>{followTab();cancelAnimationFrame(resized);resized=requestAnimationFrame(draw)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.play){stop();draw()}});
 const observer=new ResizeObserver(()=>{cancelAnimationFrame(resized);resized=requestAnimationFrame(draw)});observer.observe($('#main'));
+initWorkspaces(api);
 render(true);
 

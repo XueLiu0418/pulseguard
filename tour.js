@@ -7,7 +7,7 @@ let arm=1,ref,offline=false;
 export const frames=()=>angles().length;
 const origin='https://xueliu0418.github.io/pulseguard/';
 const here=()=>L('zh','en');
-const link=(tag,label,main=false)=>`<a class="${main?'btn primary':'gtool'}" href="${offline?origin:'./'}?lang=${here()}#${ea(tag)}" target="_blank" rel="noopener noreferrer">${label}${I('arrow-up-right',15)}</a>`;
+const link=(tag,label,main=false)=>`<a class="${main?'btn primary':'gtool'}" href="${offline?origin+'?lang='+here():''}#${ea(tag)}" ${offline?'target="_blank" rel="noopener noreferrer"':''}>${label}${I('arrow-up-right',15)}</a>`;
 const local=(target,title)=>offline?`<a class="gfile" href="${ea(target.replace('~',L('CN','EN')))}">${I('file-text',15)}${title}</a>`:'';
 const sign=(n,d)=>n>0?'+'+F(n,d):F(n,d).replace('-','−');
 export async function setup(){

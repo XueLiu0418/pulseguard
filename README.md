@@ -11,7 +11,7 @@ PulseGuard lets researchers examine how inflow, ostium definition and numerical 
 | 射流与入口 · Jets and inflows | [同步对照](https://xueliu0418.github.io/pulseguard/?lang=zh#flow?compare=023&frame=5) | [Compare](https://xueliu0418.github.io/pulseguard/?lang=en#flow?compare=023&frame=5) |
 | 原始影像与分割 · Image and mask | [复核](https://xueliu0418.github.io/pulseguard/?lang=zh#image) | [Review](https://xueliu0418.github.io/pulseguard/?lang=en#image) |
 | 构网与求解 · Mesh and solve | [设置](https://xueliu0418.github.io/pulseguard/?lang=zh#mesh) | [Configure](https://xueliu0418.github.io/pulseguard/?lang=en#mesh) |
-| 自定入口 · Custom inflow | [预测](https://xueliu0418.github.io/pulseguard/?lang=zh#predict) | [Predict](https://xueliu0418.github.io/pulseguard/?lang=en#predict) |
+| 自定入口 · Custom inflow | [预测](https://xueliu0418.github.io/pulseguard/?lang=zh#fold) | [Predict](https://xueliu0418.github.io/pulseguard/?lang=en#fold) |
 | 合成几何 · Synthetic anatomy | [运行模型](https://xueliu0418.github.io/pulseguard/?lang=zh#aneug) | [Run models](https://xueliu0418.github.io/pulseguard/?lang=en#aneug) |
 | 实测对照 · Measurements | [在体](https://xueliu0418.github.io/pulseguard/?lang=zh#paired) / [实体](https://xueliu0418.github.io/pulseguard/?lang=zh#ptv) | [In vivo](https://xueliu0418.github.io/pulseguard/?lang=en#paired) / [Physical](https://xueliu0418.github.io/pulseguard/?lang=en#ptv) |
 | 数据与依据 · Data and methods | [查来源](https://xueliu0418.github.io/pulseguard/?lang=zh#rules?view=access) | [Trace sources](https://xueliu0418.github.io/pulseguard/?lang=en#rules?view=access) |

@@ -11,7 +11,7 @@ import {scenePanel,portsPanel,analysisPanel,probePanel,bindViewer,viewerAction,d
 import {resetCam} from './viewer.js';
 import {chart} from './plots.js';
 import {studyFile} from './resource.js';
-const here=()=>location.hostname==='127.0.0.1'&&location.protocol==='http:';
+import {ready as here,transport} from './station.js';
 let session=null,api,s,timer=0,watching=null,pending=false,serial=0,problem='',link='',lastLoaded='',liveURL='',fallback=null;
 const privateMasks=new WeakMap();
 const solved=()=>!!s?.box?.base?.config;
@@ -96,12 +96,12 @@ async function request(route,payload){
  if(!here())throw Error('Local only');
  const headers={'Content-Type':'application/json'};
  if(session?.token)headers['X-PulseGuard']=session.token;
- const r=await fetch('/_pg/'+route,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers,...(payload?{method:'POST',body:JSON.stringify(payload)}:{})});
+ const r=await transport(route,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',headers,...(payload?{method:'POST',body:JSON.stringify(payload)}:{})});
  if(!r.ok)throw Error(({400:L('请复核输入的标签和参数。','Check labels and parameters.'),409:L('本机正在计算另一项任务。','Another job is running.'),503:L('请检查本机构网依赖和求解器。','Check local dependencies and solver.'),507:L('磁盘空间不足。','Not enough disk space.')})[r.status]||'HTTP '+r.status);
  return (route.startsWith('result/')||route.startsWith('quadratic/'))?r.arrayBuffer():r.json()
 }
 async function refresh(){
- if(!here())return;
+ if(!here()){session=null;return}
  try{
   const x=await request('session');
   if(x.api!==1||typeof x.token!=='string'||typeof x.geometry!=='boolean')throw Error('api');
@@ -120,6 +120,7 @@ async function loadWorked(k){
 }
 export async function setup(){
  await Promise.all([data('case_presets'),data('worked'),refresh()]);
+ if(S.backFromStation&&s&&!S.buildMask&&!S.meshWave)return;
  const target=new URLSearchParams(location.hash.split('?')[1]||'').get('example');
  if(location.hash!==liveURL){link='';liveURL=location.hash}
  if(target&&target!==link&&!S.buildMask&&Object.hasOwn(D.worked,target)){await loadWorked(target);link=target}
@@ -209,8 +210,8 @@ function operations(){
 }
 const how=()=>`<details class="card pad mxhow"><summary>${L('本机求解与文件交换','Local solves and file exchange')}</summary>
  <div class="content gap-sm"><ol><li>${L('从“影像复核”编辑或导入 NIfTI 标签。裁切支持一进两出，或末平面切过两支的一进三出。','Edit or import NIfTI labels under Images. Place one inlet and two outlets, or three outlets when the final cut intersects two branches.')}</li>
- <li>${L('本机版用 Preview_CN.cmd 启动，可直接构网。公网版导出 .pgmask，拖到本机 Geometry.cmd，在此载入 review.pgmesh。','Start Preview_EN.cmd in the local kit to mesh directly. In the hosted edition, export .pgmask, drop it on Geometry.cmd locally and open review.pgmesh here.')}</li>
- <li>${L('检查端口、贴壁面和入口波形。在线版导出 .pgsolve，使用同一脚本运行。Python 构网需 numpy、scipy、nibabel、scikit-image 和 tetgen，求解需本机授权的 COMSOL 6.2。','Confirm ports, wall-attached neck and waveform. To solve an online job, pass .pgsolve to the same local script. Meshing needs NumPy, SciPy, nibabel, scikit-image and TetGen. Solving needs a licensed local COMSOL 6.2 installation.')}</li>
+ <li>${L('通过「全部工具」连接本机，或用 Preview_CN.cmd 打开本机版，可直接构网。也可以导出 .pgmask，拖到本机 Geometry.cmd，在此载入 review.pgmesh。','Connect from All tools or use Preview_EN.cmd to mesh directly. Alternatively, export .pgmask, drop it on Geometry.cmd locally and open review.pgmesh here.')}</li>
+ <li>${L('检查端口、贴壁面和入口波形。文件模式导出 .pgsolve，使用同一脚本运行。Python 构网需 numpy、scipy、nibabel、scikit-image 和 tetgen，求解需本机授权的 COMSOL 6.2。','Confirm ports, wall-attached neck and waveform. For file exchange, pass .pgsolve to the same local script. Meshing needs NumPy, SciPy, nibabel, scikit-image and TetGen. Solving needs a licensed local COMSOL 6.2 installation.')}</li>
  <li>${L('打开 result.pgfield 查看两组速度、压力和四种瘤颈通量。校验值用于检测文件变化，不能证实外部文件的来源。','Open result.pgfield for both velocity and pressure fields and four neck definitions. Checksums detect file changes. They cannot authenticate the source of an external file.')}</li></ol>
  <p>${L('文件和标签不上传公网。本机计算保存在 runs 目录。离开前请导出结果，刷新会清除浏览器内的编辑。','Labels and files stay off the public server. Local calculations are kept under runs. Export before refreshing to preserve in-memory changes.')}</p></div></details>`;
 function statusBox(){
@@ -222,7 +223,7 @@ function statusBox(){
  return message
 }
 export function shell(){
- const env=session?.geometry?session.solver?L('本机服务与求解器可用','Local mesher and solver available'):L('本机构网可用','Local mesher available'):here()?L('请检查本机服务或使用文件交换','Check the local service or use files'):L('在线版 · 本机文件交换','Online · local file exchange');
+ const env=session?.geometry?session.solver?L('本机服务与求解器可用','Local mesher and solver available'):L('本机构网可用','Local mesher available'):here()?L('请检查本机服务或使用文件交换','Check the local service or use files'):L('在线版 · 可连接本机或交换文件','Online · connector or files');
  const guide=L('按当前标签生成独立分析。解剖和测流是否来自同一个体，需由研究者核实。','Start a separate analysis from the current labels. Inflow and anatomy pairing must be checked independently.');
  const summary=s.tab==='result'?nameOfCase(s)+' · '+s.box.config.period_ms+' ms · '+s.box.config.cycles+L(' 个周期 · 末周期 20 相',' cycles · 20 final-cycle phases'):guide;
  const tag=s.example?L(' · 公开重建实例',' · worked reconstruction'):s.origin==='file'?L(' · 导入记录',' · imported record'):'';
