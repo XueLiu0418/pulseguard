@@ -1307,3 +1307,18 @@ html:has(#labGuide[open]){overflow:hidden;scrollbar-gutter:stable}
 @media(max-width:590px){#suite{margin-top:12px;gap:14px}.suite-list{padding:12px 13px 5px}.suite-row{grid-template-columns:21px minmax(0,1fr) 16px;gap:5px 9px;align-items:start;padding:15px 0}.suite-row em{grid-column:2;grid-row:2;justify-self:start}.suite-row>.i:last-child{grid-column:3;grid-row:1}.suite-list .choices{display:flex;flex-wrap:wrap;max-width:100%}.suite-list .choices button{white-space:normal;line-height:1.45;padding:6px 9px}.suite-head{padding:17px}.suite-modes{padding:16px}.suite-columns aside{grid-template-columns:minmax(0,1fr)}}
 
 .mx-saved{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding-left:9px;background:var(--brand-bg);color:var(--brand);border:1px solid var(--line);border-radius:9px}.mx-saved select{max-width:calc(100% - 22px);border:0;box-shadow:none;background-color:transparent;color:var(--brand);font-size:12px;min-height:32px;padding-left:0;font-weight:600}.mx-saved option{background-color:var(--card);color:var(--ink)}.mxextras{max-width:100%}
+
+/* Keep the current frame operable during cellular downloads. */
+#pg-cycle-status:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 18px;background:var(--brand-bg);color:var(--brand);border-top:1px solid var(--line);font-size:12px;line-height:1.55}
+#pg-cycle-status>span{flex:1 1 185px}
+.pg-transfer{margin:clamp(12px,6vh,50px) auto 28px;max-width:590px}
+.pg-transfer .pg-transfer-title{display:flex;align-items:center;gap:8px}
+.pg-transfer h2{font-size:20px}
+.pg-transfer-line{position:relative;height:3px;background:var(--dim);border-radius:4px;overflow:hidden;margin:19px 0}
+.pg-transfer-line:before{position:absolute;content:"";background:var(--brand);width:32%;height:3px;animation:pg-line-move 1.6s ease-in-out infinite alternate}
+@keyframes pg-line-move{from{left:0}to{left:68%}}
+#pg-transfer-phase{font-size:14px;font-weight:600;padding-bottom:7px;font-variant-numeric:tabular-nums}
+.pg-transfer a{font-size:13px}
+@media(prefers-reduced-motion:reduce){.pg-transfer-line:before{animation:none}}
+@media(max-width:520px){#pg-cycle-status:not([hidden]){padding:8px 12px}#main .flowblock .timeline{padding-bottom:12px}#pg-cycle-status .tiny{min-height:34px}.pg-transfer .row{gap:12px}.pg-transfer{margin-top:8px}.top nav{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.top nav .tab{scroll-snap-align:start}}
+

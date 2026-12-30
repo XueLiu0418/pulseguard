@@ -5,6 +5,7 @@ export const digest='afe937dc7b484036abfb6be93d1db6c6a5adc059e39a3e1374fb68a48ba
 export const arms=['generic','scaled','measured'],refs=['mri','ptv'];
 export const cache=new Map();
 const pending=new Map();
+import {studyFile} from './resource.js';
 export async function pinnedPTV(file,key){
  const id=file+':'+key;
  if(!pending.has(id))pending.set(id,fetchPTV(file,key).finally(()=>pending.delete(id)));
@@ -13,7 +14,7 @@ export async function pinnedPTV(file,key){
 async function fetchPTV(file,key){
  ok(/^(index|(?:111|007)(?:_time)?)\.json$/.test(file)&&/^[0-9a-f]{64}$/.test(key),'input');
  if(cache.has(key))return cache.get(key);
- const r=await fetch('./data/ptv/'+file);if(!r.ok)throw Error('HTTP '+r.status);
+ const r=await studyFile('ptv/'+file);if(!r.ok)throw Error('HTTP '+r.status);
  const b=await r.arrayBuffer();
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),c=>c.toString(16).padStart(2,'0')).join('');
  ok(sha===key,'SHA-256 · '+file);

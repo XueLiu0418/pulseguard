@@ -10,6 +10,8 @@ import {resetCam} from './viewer.js';
 import {cancel,route,isReady,release} from './language.js';
 import {active,runLabel} from './core.js';
 import {orders,features,runs} from './release.js';
+import {prime,loadCycle,haltProgress,waitingForPhase} from './warm.js';
+import {indicate,readyPage,questionRecords,refreshNotice} from './start.js';
 const NAV=['flow','image','fold','cohort',...features,'paired','results','rules'];
 S.orders=orders;S.run=runs.at(-1).code;S.order=active().order;
 const current=()=>{let key=location.hash.replace('#','').split('?')[0];return [...NAV,'config','predict','mesh','aneug','cmha','ptv','tour','workspace'].includes(key)?key:'flow'};
@@ -42,11 +44,16 @@ function expanded(val){
  S.expanded=val;$('#main').classList.toggle('expanded',val);
  const el=$('[data-act=expand]');if(el)el.innerHTML=I(val?'minimize':'maximize');requestAnimationFrame(draw)
 }
-function busy(){return `<div class="startup"><img src="mark.svg?v=2" alt="">PulseGuard</div>`}
+async function openTable(stay=false){
+ const stamp=serial,items=runs.filter(r=>r.order===1&&r.cycles===2).map(r=>r.code);
+ if(items.some(k=>!D[k]))toast(L('正在读取九例对照…','Fetching the nine cases…'));
+ await evidence(items);if(stamp!==serial)return;
+ refreshNotice();library(stay)
+}
 async function render(scroll=false){
- const stamp=++serial;guideLeave();
+ const stamp=++serial;guideLeave();haltProgress();S.probing=false;
  stop();S.loading=true;const nextPage=current();if(S.page!==nextPage)mod?.leave?.();S.page=nextPage;
- if(scroll){S.t=S.page==='bench'?5:S.page==='fold'&&S.foldRequest?S.t:3;S.expanded=false;S.messages=[];window.scrollTo({top:0,left:0,behavior:'instant'});$('#dialog').close()}
+ if(scroll){S.t=S.page==='flow'?4:S.page==='bench'?5:S.page==='fold'&&S.foldRequest?S.t:3;S.expanded=false;S.messages=[];window.scrollTo({top:0,left:0,behavior:'instant'});$('#dialog').close()}
  if(S.page==='flow'&&location.hash.startsWith('#flow?')){
    const args=new URLSearchParams(location.hash.split('?')[1]);
    if(args.get('compare')==='023'){
@@ -57,13 +64,13 @@ async function render(scroll=false){
  }
  if(!['flow','predict','fold','bench','paired','mesh','aneug'].includes(S.page))S.expanded=false;
  $('#main').classList.toggle('expanded',S.expanded);header();
- const id=setTimeout(()=>{if(stamp===serial&&S.loading)$('#main').innerHTML=busy()},450);
+ const finish=indicate(stamp,()=>serial);
  try{
   let tpl,hook,local;
   if(S.page==='flow'){
-    await Promise.all([setupFlow(),evidence()]);tpl=()=>notice('flow')+flowShell();hook=()=>{agentPanel();bindFlow(api)}
+    prime();await setupFlow();tpl=()=>'<div id="flow-missing">'+notice('flow')+'</div>'+flowShell();hook=()=>{agentPanel();bindFlow(api);loadCycle(draw)}
   }else{
-    local=await import('./'+S.page+'.js');
+    local=await readyPage(S.page);
     if(stamp!==serial)return;await local.setup?.();tpl=local.shell;hook=local.bind;
   }
   if(stamp!==serial)return;
@@ -77,15 +84,20 @@ async function render(scroll=false){
   if(!scroll&&window.scrollY===0)window.scrollTo(0,0)
  }catch(e){
   if(stamp!==serial)return;S.loading=false;console.error(e);
-  $('#main').innerHTML=`<div class="card pad gap"><h2>${L('数据加载中断','The data did not load')}</h2><p class="gap-sm">${ea(e.message)}</p><div class="row gap">${btn('retry',L('重试','Retry'),'rotate-ccw','primary')}<a href="#flow">${nameOf('flow')}</a></div></div>`
- }finally{clearTimeout(id)}
+  $('#main').innerHTML=`<div class="card pad gap"><h2>${L('数据加载中断','The data did not load')}</h2><p class="gap-sm">${ea(e.message)}</p><div class="row gap">${btn('retry',L('重试','Retry'),'rotate-ccw','primary')}${btn('pg-home',L('回到 SUB-023','Return to SUB-023'),'','text')}<a href="?reload=1230#${ea(S.page)}">${L('重新打开','Reopen')}</a></div></div>`
+ }finally{finish()}
 }
 const api={render,draw,stop,go,setPhase};
 async function assist(text,useModel=true){
  if(!text?.trim())return $('#question')?.focus();
- if(S.thinking)return;stop();
+ if(S.thinking||S.probing||S.loading||S.page!=='flow'||!dataset())return;stop();
  let via='',stamp=serial;
  const id=codeIn(text);
+ const progress=$('#question');S.probing=true;
+ let tell=setTimeout(()=>{if(progress&&stamp===serial){progress.value=text;progress.disabled=true;toast(L('正在核对问题所需的记录…','Checking records for this question…'))}},250);
+ try{await questionRecords(text,answer(text),id)}
+ finally{clearTimeout(tell);if(stamp===serial){S.probing=false;if(progress)progress.disabled=false}}
+ if(stamp!==serial)return;
  if(/跨几何|合成点云|aneu[gG]|stable[_ -]?(?:11|10002|10005)|合成几何|合成流场|synthetic (?:shapes?|data|benchmark|cfd|point cloud)|cross[ -]?geometr|unseen shape/i.test(text)&&(!D.aneug||!D.agComponents)){
   await evidence(['aneug','agComponents'])
   if(stamp!==serial)return
@@ -149,13 +161,16 @@ async function action(el,e){
    el.disabled=true;const stamp=serial;
    await evidence(dependencies(S.page));if(stamp===serial)await render();return
  }
+ if(k==='pg-home'){S.mode='flow';switchAnatomy('023','p2_dt');S.dual=false;S.k=1;S.t=4;S.seg='distance';go('flow');return}
  if(k==='retry'){await render();return}
+ if(k==='cycle-retry'){loadCycle(draw);return}
+ if(k==='cycle-back'){stop();setPhase(4);return}
  if(k==='lang'){S.en=!S.en;set('pg-lang',L('zh','en'));let url=new URL(location.href);url.searchParams.set('lang',L('zh','en'));history.replaceState(null,'',url);$('#dialog').close();await render();return}
  if(k==='theme'){S.dark=!S.dark;header();followTab();draw();return}
  if(k.startsWith('goto-')){go(k.slice(5));return}
  if(S.loading)return;
  if(k.startsWith('guide-'))return guideAction(k,v,mod,api,text=>{forward=text;go('flow')});
- if(k==='source'){source(v);return}
+ if(k==='source'){const stamp=serial;await evidence(['rules','results']);if(stamp===serial)source(v);return}
  if(k==='counter'||(k==='goresult'&&v==='counter')){stop();draw();await (await import('./counter.js')).show();return}
  if(k==='play'){
    if(S.play)stop();else{S.play=true;timer=setInterval(()=>{setPhase((S.t+1)%(mod?.frames?.()||20))},365)}
@@ -163,7 +178,7 @@ async function action(el,e){
  }
  if(['snap','expand','zoomin','zoomout','resetcam'].includes(k)){
    const cam=['flow','fold'].includes(S.page)?'mca':S.page==='bench'?'bench':mod?.camera?.()||'point';
-   if(k==='snap'){if(S.page==='predict'&&S.filters.stale)return;screenshot();return}
+   if(k==='snap'){if(waitingForPhase())return toast(L('当前时相的流线尚未就绪，请重试或回到第 5 帧。','Wait for this frame or return to frame 5.'));if(S.page==='predict'&&S.filters.stale)return;screenshot();return}
    if(k==='expand'){expanded(!S.expanded);return}
    if(k==='resetcam')resetCam(cam);else if(S.cam[cam])S.cam[cam].z=num(S.cam[cam].z*(k==='zoomin'?1.17:.85),.5,3.3);
    draw();return
@@ -171,12 +186,12 @@ async function action(el,e){
  if(k==='report'||k.startsWith('export-')){
   stop();draw();const m=await import('./reports.js');await m.run(k,v,api);return
  }
- if(S.page==='image'&&k==='case-library'){await Promise.all(runs.map(r=>data(r.code)));library(true);return}
+ if(S.page==='image'&&k==='case-library'){await openTable(true);return}
  if(S.page==='image'&&k==='anatomy'){$('#dialog').close();switchAnatomy(v);await render();window.scrollTo(0,0);return}
  if(S.page!=='flow'){await mod?.action?.(k,v,el,api,e);return}
  switch(k){
    case 'ask':await assist(v,false);break;
-   case 'case-library':stop();draw();library();break;
+   case 'case-library':stop();draw();await openTable();break;
    case 'anatomy':$('#dialog').close();switchAnatomy(v);await render();window.scrollTo(0,0);break;
    case 'case-image':S.im.tab='tof';S.im.currentRequest=true;go('image');break;
    case 'agent-cancel':cancel();break;
@@ -188,7 +203,7 @@ async function action(el,e){
    case 'modelroute':case 'nomodel':case 'unload-agent':S.ai=k==='modelroute';if(k==='unload-agent')await release();$('#dialog').close();agentPanel();$('#question').focus();break;
    case 'send':await assist($('#question').value);break;
    case 'clear':S.messages=S.messages.filter(x=>x.lang!==S.en);agentPanel();draw();break;
-   case 'goresult':if(v.startsWith('scan__')){S.donorRequest=v.slice(6);go('image?mri')}else if(v.startsWith('operator__')){if(openOperator(v))go('fold');else toast(L('请在当前病例重新提问。','Ask again with the active case.'))}else if(v==='mesh'){S.buildMask=true;go('mesh')}else if(v==='library'){library()}else if(v==='section'){S.mode='section';await render();$('#details').scrollIntoView({block:'center'})}else go(v);break;
+   case 'goresult':if(v.startsWith('scan__')){S.donorRequest=v.slice(6);go('image?mri')}else if(v.startsWith('operator__')){if(openOperator(v))go('fold');else toast(L('请在当前病例重新提问。','Ask again with the active case.'))}else if(v==='mesh'){S.buildMask=true;go('mesh')}else if(v==='library'){await openTable()}else if(v==='section'){S.mode='section';await render();$('#details').scrollIntoView({block:'center'})}else go(v);break;
    case 'mode':S.mode=v;await render();break;
    case 'inlet':S.dual=v==='dual';if(!S.dual){S.k=Number(v);S.matchFoldPreset=true}await render();break;
    case 'order':S.run=cohortRuns().filter(r=>r.order===Number(v)).at(-1).code;S.order=active().order;S.messages=[];await render();break;

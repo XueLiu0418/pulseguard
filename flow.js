@@ -4,6 +4,7 @@ import {renderScene,controls} from './viewer.js';
 import {chart,plotframe,tick,toolbar,timelineLegend} from './plots.js';
 import {active,runLabel} from './core.js';
 import {runs} from './release.js';
+import {instantFrame,streaming,paintProgress} from './warm.js';
 export const dataset=()=>D[active().code];
 export const part=()=>dataset()[cases[S.k]][S.seg];
 export const phases=()=>dataset().angles[S.seg];
@@ -15,7 +16,7 @@ export async function setupFlow(){
  for(let i of S.dual?[0,1]:[S.k]){
   const name=p+'_'+cases[i];
   if(S.mode==='points')tasks.push(data(name+'_uv',name+'.bin'));
-  if(S.mode==='flow'||S.mode==='section')tasks.push(data(name))
+  if((S.mode==='flow'||S.mode==='section')&&!streaming())tasks.push(data(name))
  }
  await Promise.all(tasks)
 }
@@ -33,7 +34,7 @@ export function flowShell(){
  const desc=Object.fromEntries(['distance','extended','hull'].map(s=>[s,note(s)]));
  const ncap=active().outlets,ncheck=pretty(active().probes);
  return heading+`<div class="grid flow-grid">
- <section class="card flowblock">${toolbar(S.mode,opt)}${plotframe(targets,hint,20,1.2)}</section>
+ <section class="card flowblock">${toolbar(S.mode,opt)}${plotframe(targets,hint,20,1.2)}<div id="pg-cycle-status" hidden role="status"></div></section>
  <aside class="card agent" id="agent"></aside></div>
  <div class="spread under"><div class="row"><span class="crumb"><b>COMSOL 6.2</b> · ${pretty(active().tets)} ${L('四面体','tetrahedra')} · 20 ${L('时相','phases')}</span>${runs.length>1?`<select class="runchoice" id="runchoice" aria-label="${L('求解设置','Solver run')}">${cohortRuns().map(r=>'<option value="'+r.code+'" '+(r.code===active().code?'selected':'')+'>P'+r.order+'/P1 · '+r.cycles+L(' 周期',' cycles')+' · '+F(896/r.steps,1)+' ms</option>').join('')}</select>`:group('order',S.orders.map(i=>[i,'P'+i+'/P1']),S.order,L('有限元阶次','Element order'),'small')}</div><div class="row"><a class="btn text" href="#tour">${I('route',16)}${L('研究导览','Walkthrough')}</a>${btn('case-library',L('病例对照','Case table'),'table','text')}${btn('labels',S.labels?L('隐藏标注','Hide labels'):L('显示标注','Show labels'),S.labels?'eye-off':'eye','text')}${btn('how',L('读图说明','Reading guide'),'circle-help','text')}</div></div>
  <section class="card pad gap detail" id="details"><div class="blocktitle"><div>${I('scan-line',20)}<h2>${L('截面与射流','Section and jet')}</h2></div>${group('seg',['distance','hull','extended'].map(k=>[k,segTitle(k)]),S.seg,L('测量截面','Measurement section'))}</div>
@@ -61,10 +62,11 @@ export function drawFlow(){
  if(!$('#wave')||!dataset())return;
  const df=dataset(),s=S.seg,j=S.t,p=prefix();
  for(const el of $$('.vessel')){
-  const k=+el.dataset.inlet,name=cases[k],r=df[name][s],trace=D[p+name];
+  const k=+el.dataset.inlet,name=cases[k],r=df[name][s],trace=D[p+name]||instantFrame(k);
   const raw=D[p+name+'_uv'];
-  renderScene(el,{obj:'mca',inlet:k,mode:S.mode,raw:D[active().shape],trace,points:raw?{uv:new Int16Array(raw),factor:.0001}:null,it:j,limit:1.2,jet:r.jet[j],seg:s,labels:S.labels});
+  renderScene(el,{obj:'mca',inlet:k,mode:streaming()&&!trace?'section':S.mode,raw:D[active().shape],trace,points:raw?{uv:new Int16Array(raw),factor:.0001}:null,it:j,limit:1.2,jet:r.jet[j],seg:s,labels:S.labels});
  }
+ paintProgress();
  tick(cases.map(k=>df[k].q.map(a=>a[0])),flowLabels(),896,j,S.k);
  chart($('#anglePlot'),[phases()],j,{fill:true,digits:2});
  chart($('#imbPlot'),cases.map(k=>df[k][s].fraction),j,{line:5});
