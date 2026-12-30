@@ -4,6 +4,9 @@ import {D,L,F,active} from './core.js';
 import {cmhaReply} from './cmha_qa.js';
 import {ptvReply} from './ptv_qa.js';
 export function researchReply(ask){
+ if(/瘤内近壁|近壁误差|误差分布图|点云误差图|近壁区|分区误差|wall.band|spatial error|error map|near.wall error/i.test(ask)){
+  return {type:'model',jump:'audit',refs:['PG27','PG28','PG35'],zh:'打开点云误差图，按距壁距离区分瘤内近壁点与深部点。两种预设入口各有一个留出的 P1/P1 参照解。局部角度排除零速节点，分母可在覆盖率中核对。',en:'Open the error map to separate near-wall and core vertices. Each preset uses a withheld P1/P1 field. Coverage reports the eligible weight for local angles, excluding zero speeds.'}
+ }
  if(/运行环境|离线(版|包|部署|安装|模型|使用|下载)|在线版|网页版.{0,10}(差异|本机|区别)|本机版.{0,10}(区别|差异|下载|安装)|安装.{0,9}工具|连接本机|功能差异|下载整站|offline (?:package|model|app|version|mode|edition|download)|(?:browser|web|online) (?:version|edition|vs|and local)|connect (?:locally|this computer)|desktop (?:version|edition)/i.test(ask))return {type:'mesh',refs:['PG49','PG50','PG54'],jump:'workspace',zh:'网页可直接读取影像、运行点云预测、复核已解流场、对照测量和导出报告。新网格需要本机构网依赖。新有限元任务还需已授权的 COMSOL 6.2。在「全部工具 → 运行环境」下载完整离线版，或运行 Connect_CN.cmd，在本机页确认连接。也能用文件交换。',en:'Load images, run point predictions, inspect fields, compare measurements and export reports directly. New meshes require local packages. New finite element solves need a licensed COMSOL 6.2 installation. Under All tools → Workspace, download the full offline edition or start Connect_EN.cmd and approve the link locally. File exchange also works.'};
  const physical=ptvReply(ask);if(physical)return physical;
  const identifiers=[...ask.matchAll(/(?:\bcase|病例|受试者|病人)\s*[-#：:]?\s*(\d+)(?!\d)/gi)].map(m=>m[1]);

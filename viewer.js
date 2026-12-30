@@ -4,7 +4,7 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 const unit=a=>a.map(x=>x/(norm(a)||1));
 const add=(a,b,s=1)=>a.map((x,i)=>x+b[i]*s);
 function view(r,u){let R=unit(r),V=unit(cross(R,u)),U=unit(cross(V,R));return {R,U,V,z:1}}
-const presets={mcaTour:()=>presets.mca(),cmha:()=>view([.86,.18,-.46],[-.25,.97,.13]),aneug:()=>view([1,.08,.19],[-.08,1,.21]),mesh:()=>view([.145,.531,-.835],[-.05,.84,.54]),pair111:()=>view([.96,.05,-.29],[-.025,.96,.29]),pair007:()=>view([.84,.53,.1],[-.15,.12,.98]),pairLocal:()=>view([.88,-.42,.15],[.27,.58,.75]),ixi:()=>view([1,.04,.12],[-.03,.96,.26]),mca:()=>view([.145,.531,-.835],[-.05,.84,.54]),point:()=>view([.88,-.42,.15],[.27,.63,.62]),bench:()=>view([-.11,.98,.14],[.65,.01,-.74])};
+const presets={audit:()=>presets.mca(),mcaTour:()=>presets.mca(),cmha:()=>view([.86,.18,-.46],[-.25,.97,.13]),aneug:()=>view([1,.08,.19],[-.08,1,.21]),mesh:()=>view([.145,.531,-.835],[-.05,.84,.54]),pair111:()=>view([.96,.05,-.29],[-.025,.96,.29]),pair007:()=>view([.84,.53,.1],[-.15,.12,.98]),pairLocal:()=>view([.88,-.42,.15],[.27,.58,.75]),ixi:()=>view([1,.04,.12],[-.03,.96,.26]),mca:()=>view([.145,.531,-.835],[-.05,.84,.54]),point:()=>view([.88,-.42,.15],[.27,.63,.62]),bench:()=>view([-.11,.98,.14],[.65,.01,-.74])};
 export function resetCam(k){S.cam[k]=presets[k]()}
 function turn(cam,x,y){
  let R=unit(add(cam.R,cam.V,x)),V=unit(cross(R,cam.U));

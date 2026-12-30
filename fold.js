@@ -149,7 +149,7 @@ function resultPanel(){
 export function shell(){
  return title(setCases()+I('chevron-right',14)+L('整例留出 · 896 ms','Held-out anatomy · 896 ms'),L('点云血流预测','Point-cloud flow prediction'),
  L('切换病例与入口波形，比较逐点预测、物理约束及独立保留的仿真结果。','Vary anatomy and inflow. Compare point predictions with a withheld simulation.'),
- btn('goto-aneug',L('跨几何泛化','Across geometries'),'layers')+btn('goto-flow',L('对应仿真','Simulation'),'wind')+btn('fold-summary',L('全组对照','All cases'),'table','primary'))+
+ `<a class="btn" href="#audit?case=${active().id}&amp;method=${st.model}&amp;projection=${st.cut}&amp;arm=${st.source==='general'?0:1}&amp;frame=${S.t+1}">${I('crosshair',15)}${L('预设误差图','Preset errors')}</a>`+btn('goto-aneug',L('跨几何泛化','Across geometries'),'layers')+btn('goto-flow',L('对应仿真','Simulation'),'wind')+btn('fold-summary',L('全组对照','All cases'),'table','primary'))+
  `<div class="grid"><div class="stack">${scene()}${resultPanel()}</div>${controlsPanel()}</div>`
 }
 function deviations(){

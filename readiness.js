@@ -60,6 +60,7 @@ export function tasks(x=null){
  ['browser','tour','route',L('3D 血流与双入口比较','3D flow and paired views'),L('同一色标，任意相位，可取点导出。','Inspect phases on a common scale and export samples.')],
  ['browser','image','scan-line',L('标注、测流与影像质控','Annotate, measure and review'),L('NIfTI 文件在浏览器中读取。','Read NIfTI files in the browser.')],
  ['browser','fold','network',L('点云模型与自定义波形','Waveform-conditioned prediction'),L('在已有几何上运行模型，比较预先算好的参考场。','Run on existing geometries and compare available reference fields.')],
+ ['browser','audit','crosshair',L('分区误差与节点复核','Regional errors and vertex probes'),L('九例逐项复算，区分速率和方向误差。','Recompute all nine cases and separate speed and direction errors.')],
  ['browser','aneug','move-3d',L('跨几何泛化','Generalization to held-out shapes'),L('合成病例的矢量、速率及方向误差。','Vector, speed and direction errors on synthetic cases.')],
  ['browser','paired','activity',L('导入同人测量与在体复核','In vivo measurements and PGPAIR'),L('查看已配准结果或读取自己的配对文件。','Explore registered results or import a paired file.')],
  ['browser','ptv','axis-3d',L('实体体模与粒子测速','Physical replicas and velocimetry'),L('在共享采样位置比较不同参照。','Compare references at shared positions.')],

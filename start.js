@@ -29,7 +29,7 @@ export function indicate(stamp,current){
 }
 export async function readyPage(name){
  const paths={
-  image:()=>import('./image.js'),fold:()=>import('./fold.js'),cohort:()=>import('./cohort.js'),bench:()=>import('./bench.js'),
+  audit:()=>import('./audit.js'),image:()=>import('./image.js'),fold:()=>import('./fold.js'),cohort:()=>import('./cohort.js'),bench:()=>import('./bench.js'),
   paired:()=>import('./paired.js'),results:()=>import('./results.js'),rules:()=>import('./rules.js'),config:()=>import('./config.js'),
   predict:()=>import('./predict.js'),mesh:()=>import('./mesh.js'),aneug:()=>import('./aneug.js'),cmha:()=>import('./cmha.js'),
   ptv:()=>import('./ptv.js'),tour:()=>import('./tour.js'),workspace:()=>import('./workspace.js')

@@ -16,6 +16,7 @@ export const entries=()=>[
  ]],
  [L('预测与计算','Prediction and simulation'),[
   ['fold','network','用九例几何和自定波形运行点云模型','Run a waveform on nine study geometries'],
+  ['audit','crosshair','复算点云误差，核查近壁区和射流方向','Recompute errors by region and inspect individual vertices'],
   ['aneug','move-3d','在未参与训练的合成几何上推理','Infer velocities on held-out shapes'],
   ['predict','sliders-horizontal','选择波形，比较模型和有限元解','Compare predictions and reference solves'],
   ['mesh','box','设定裁面、复核网格与高阶场','Set cuts and inspect meshes and P2 fields']

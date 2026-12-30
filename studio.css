@@ -1322,3 +1322,37 @@ html:has(#labGuide[open]){overflow:hidden;scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){.pg-transfer-line:before{animation:none}}
 @media(max-width:520px){#pg-cycle-status:not([hidden]){padding:8px 12px}#main .flowblock .timeline{padding-bottom:12px}#pg-cycle-status .tiny{min-height:34px}.pg-transfer .row{gap:12px}.pg-transfer{margin-top:8px}.top nav{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.top nav .tab{scroll-snap-align:start}}
 
+
+/* Numerical error review */
+.au-config{display:grid;grid-template-columns:1.48fr 1.45fr 1fr 1.1fr .8fr .9fr;gap:15px;padding:16px 20px;align-items:end}
+.au-config label{min-width:0;display:grid;gap:6px;color:var(--soft);font-size:12px;font-weight:500}
+.au-config select,.au-find input{width:100%;min-width:0;min-height:39px;padding:8px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:var(--card);font-size:14px}
+.au .viewbar,.au .au-find{flex-wrap:wrap;gap:7px}
+.au .viewport{min-height:clamp(375px,52vh,540px)}
+.au .modeltag{font-size:12px}
+.au .timelabel{bottom:auto;top:15px;right:15px;position:absolute;pointer-events:none}
+.au .au-key{position:absolute;pointer-events:none;width:min(206px,55%);left:50%;bottom:15px;transform:translateX(-50%);display:grid;gap:3px;justify-content:center;text-align:center;font-size:11px;color:var(--soft);background:color-mix(in srgb,var(--card) 82%,transparent);padding:6px 12px;border-radius:7px}
+.au .au-scale{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:11px}.au-scale i{width:clamp(60px,7vw,114px);height:6px;background:linear-gradient(90deg,#c2defc,#1d6cb9,#3f3195,#972e83,#c61743);border-radius:4px}
+.au-read{display:flex;flex-direction:column;gap:12px;min-width:0}.au-find{display:flex;align-items:center}.au-find input{flex:1 1 70px;max-width:135px;padding:7px 8px}
+.au-focus{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:15px 16px;background:var(--brand-bg);color:var(--brand);border-radius:12px}
+.au-focus small{font-size:12px;display:block;font-weight:400}.au-focus b{font-size:18px}.au-focus strong{font-size:25px;line-height:1.22;letter-spacing:-.4px}.au-focus strong small{display:inline}
+.au-vector,.au-values{padding:0;margin:13px 0 5px}.au dl dt,.au dl dd{margin:0}.au dl dt{color:var(--muted);font-size:12px}
+.au-vector>div{display:flex;gap:6px;justify-content:space-between;padding:5px 0;align-items:baseline;flex-wrap:wrap}.au-vector dd{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.1px}
+.au-values{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--hair);padding-top:15px}.au-values dd{font-size:16px;font-weight:600;margin-top:2px}
+.au .scroll{margin:14px 0}.au .scroll td,.au .scroll th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.au-protocol summary{cursor:pointer;color:var(--ink);font-size:16px;font-weight:600}
+.au-protocol p{font-size:14px;color:var(--soft);margin-top:12px;line-height:1.7}.au-protocol pre{padding:14px;background:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.au-protocol .au-eq{background:var(--dim);color:var(--brand);padding:12px 16px;font-family:Cambria,Georgia,serif;font-size:17px}
+.au #au-batch h3{margin-top:22px}.au #au-batch progress{accent-color:var(--brand);max-width:140px}.au #au-batch .row{padding-top:16px}.au .spread{flex-wrap:wrap;gap:10px}.au .timeline{margin-top:auto}
+@media(max-width:1140px){.au-config{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:680px){
+.au-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px}
+.au-config select{padding:6px 4px;font-size:13px}
+.au .viewbar .tools{margin-left:auto}
+.au .viewport{min-height:345px}
+.au .modeltag{top:10px;left:10px;font-size:11px;max-width:66%;white-space:normal}
+.au .timelabel{top:12px;right:10px;font-size:11px}
+.au .au-key{padding:3px 4px;bottom:11px}.au-scale i{width:49px}.au .au-scale{font-size:10px}
+.au .viewbar{padding:10px;justify-content:center}.au .viewbar .icon{width:29px;min-width:29px}
+.au .au-find input{font-size:16px}.au .au-focus strong{font-size:21px}
+}
+@media(max-width:390px){.au .au-key{bottom:61px}.au .viewbar .tools{margin-inline:auto}.au .viewbar .choices{margin-inline:auto}}

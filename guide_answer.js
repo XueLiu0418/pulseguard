@@ -29,6 +29,16 @@ export function guideAnswer(query,v,where=S.page){
  const raw=String(query).normalize('NFKC').trim(),q=raw.toLowerCase();
  if(isSafety(q))return {kind:'safety',text:L('本工具不能诊断、预测破裂或建议治疗。页面中的测量与计算值仅供研究复核。','This tool cannot diagnose, predict rupture or recommend treatment. Measurements and computation are for research review only.'),refs:['PG02']};
  const explicit=explicitRun.test(q);
+ if(where==='audit'&&v.spatial&&!sources.test(q)&&!explicit){
+   const x=v.spatial;
+   if(/占比|分解|方向项|角度覆盖|directional|decompos|angle coverage/.test(q)){
+    if(!v.ready)return {kind:'values',text:readingSummary(v),refs:v.refs};
+    const eq='RMSE² = '+F(x.speed,3)+'² + '+F(x.dir,3)+'² ≈ '+F(x.rmse,3)+'² (mm/s)². ';
+    const share=Number.isFinite(x.pct)?F(x.pct,1)+'%':'—';
+    return {kind:'values',text:eq+L('方向误差项的平方占总平方误差的 '+share+'。该项按速率加权，与平均夹角不同。角度统计限于两速率均非零且达到 '+x.floor+' mm/s 的点，覆盖 '+F(x.coverage,1)+'% 的权重。','The directional share of squared error is '+share+'. This term weights directions by speed. Local angle estimates require nonzero speeds of at least '+x.floor+' mm/s and cover '+F(x.coverage,1)+'% of the weight.'),refs:v.refs}
+   }
+   if(/近壁|壁面|深部|wall|core/.test(q))return {kind:'values',text:L('剔除壁面和端口节点后，按到最近无滑移三角面的距离分区。近壁区包含距离不超过 '+x.width+' mm 的瘤内节点。','After excluding walls and ports, the near band includes interior sac nodes within '+x.width+' mm of the nearest no-slip triangle.'),refs:v.refs}
+ }
  if(where==='workspace'&&/在线|本机|版本|差别|下载|哪些|offline|browser|desktop|local edition|connect/.test(q)&&!sources.test(q))return {kind:'values',text:readingSummary(v)+' '+L('在运行环境页可下载完整离线包，或先启动 Connect_CN.cmd 后连接本机。','Download the offline package here or start Connect_EN.cmd and pair the local tools.'),refs:v.refs};
  if(v.vertex&&!explicit&&!sources.test(q)&&!/插值|高阶|二次|vtk|solver|interpolat|quadratic/.test(q)&&/当前|这一帧|夹角|净流量|不平衡|节点|探针|速度|压力|pressure|vertex|velocity|probe|imbalance|jet angle|node/.test(q))return {kind:'values',text:readingSummary(v),refs:v.refs};
  if(where==='rules'&&v.inlet&&!explicit&&!/文献|参考|来源|引用|source|reference|evidence|pg\d+|p[12]|ptv|误差|误判|rmse|error|阈值|threshold|通量|逆流|截面|测量平面|量程|plane|venc|种子|门槛|体模/.test(q)){
