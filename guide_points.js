@@ -1,3 +1,4 @@
+import {parseVertex} from './mesh_agent.js';
 import {L} from './core.js';
 import {isSafety} from './assist.js';
 import {phaseRequest} from './guide_answer.js';
@@ -8,6 +9,7 @@ const peak=/最大(?:的)?(?:矢量)?误差(?:值)?(?:点|体素|位置)|误差�
 export function parseSelection(query,v){
  const q=query.normalize('NFKC').trim().toLowerCase().replace(/(\d)[,，](?=\d{3}(?:[^\d]|$))/g,'$1');
  if(isSafety(q)||cases.test(q))return null;
+ if(v.vertex){const t=parseVertex(q,phaseRequest,v);if(t)return t}
  const args=v.selectable?[...q.matchAll(number)]:[],highest=v.selectable&&peak.test(q);
  if(args.length+Number(!!highest)>1)return {error:L('一次只选择一个点。','Select one point at a time.')};
  const time=phaseRequest(args.length?q.replace(args[0][0],' '):q,v);

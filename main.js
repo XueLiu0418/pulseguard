@@ -12,7 +12,7 @@ import {active,runLabel} from './core.js';
 import {orders,features,runs} from './release.js';
 const NAV=['flow','image','fold','cohort',...features,'paired','results','rules'];
 S.orders=orders;S.run=runs.at(-1).code;S.order=active().order;
-const current=()=>{let key=location.hash.replace('#','').split('?')[0];return [...NAV,'config','predict','mesh','aneug','cmha','ptv','tour'].includes(key)?key:'flow'};
+const current=()=>{let key=location.hash.replace('#','').split('?')[0];return [...NAV,'config','predict','mesh','aneug','cmha','ptv','tour','workspace'].includes(key)?key:'flow'};
 const go=k=>{if(k===current())render();else location.hash=k};
 function header(){
  theme();
@@ -22,7 +22,7 @@ function header(){
  <nav aria-label="${L('研究工具','Research tools')}">${NAV.map(k=>`<a href="#${k}" class="tab ${(k===S.page||k==='fold'&&['predict','aneug'].includes(S.page)||k==='results'&&S.page==='tour'||k==='image'&&S.page==='mesh'||k==='cohort'&&S.page==='cmha'||k==='paired'&&S.page==='ptv')?'on':''}" ${(k===S.page||k==='fold'&&['predict','aneug'].includes(S.page)||k==='results'&&S.page==='tour'||k==='image'&&S.page==='mesh'||k==='cohort'&&S.page==='cmha'||k==='paired'&&S.page==='ptv')?'aria-current="page"':''}>${nameOf(k)}</a>`).join('')}</nav>
  <div class="tools">${toolsButton()}${guideControl()}<a href="#config" class="back" aria-label="${L('参数提取','Extract')}" title="${L('参数提取','Extract')}">${I('file-text',15)} <span>${L('参数提取','Extract')}</span></a><span class="divider"></span>
  ${icons('theme',S.dark?'sun':'moon',L('切换外观','Change theme'))}<button class="lang" data-act="lang" aria-label="${L('Switch to English','切换成中文')}">${I('languages',17)}${L('EN','中文')}</button></div></div>`;
- $('#footer').innerHTML=`<span>PulseGuard　 ${L('公开科研数据，仅供研究和教学，不能用于诊疗。','Public research data for research and education only. No clinical use.')}</span><div class="row"><a href="#tour">${L('研究导览','Study walkthrough')} ${I('arrow-up-right',14)}</a><a href="#rules">${L('数据与方法','Data and methods')} ${I('arrow-up-right',14)}</a></div>`;
+ $('#footer').innerHTML=`<span>PulseGuard　 ${L('公开科研数据，仅供研究和教学，不能用于诊疗。','Public research data for research and education only. No clinical use.')}</span><div class="row"><a href="#workspace">${L('运行环境','Workspace')} ${I('arrow-up-right',14)}</a><a href="#tour">${L('研究导览','Study walkthrough')} ${I('arrow-up-right',14)}</a><a href="#rules">${L('数据与方法','Data and methods')} ${I('arrow-up-right',14)}</a></div>`;
 }
 function followTab(){
  const nav=$('#bar nav'),tab=$('.tab.on');

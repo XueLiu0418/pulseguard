@@ -29,6 +29,8 @@ export function guideAnswer(query,v,where=S.page){
  const raw=String(query).normalize('NFKC').trim(),q=raw.toLowerCase();
  if(isSafety(q))return {kind:'safety',text:L('本工具不能诊断、预测破裂或建议治疗。页面中的测量与计算值仅供研究复核。','This tool cannot diagnose, predict rupture or recommend treatment. Measurements and computation are for research review only.'),refs:['PG02']};
  const explicit=explicitRun.test(q);
+ if(where==='workspace'&&/在线|本机|版本|差别|下载|哪些|offline|browser|desktop|local edition|connect/.test(q)&&!sources.test(q))return {kind:'values',text:readingSummary(v)+' '+L('在运行环境页可下载完整离线包，或先启动 Connect_CN.cmd 后连接本机。','Download the offline package here or start Connect_EN.cmd and pair the local tools.'),refs:v.refs};
+ if(v.vertex&&!explicit&&!sources.test(q)&&!/插值|高阶|二次|vtk|solver|interpolat|quadratic/.test(q)&&/当前|这一帧|夹角|净流量|不平衡|节点|探针|速度|压力|pressure|vertex|velocity|probe|imbalance|jet angle|node/.test(q))return {kind:'values',text:readingSummary(v),refs:v.refs};
  if(where==='rules'&&v.inlet&&!explicit&&!/文献|参考|来源|引用|source|reference|evidence|pg\d+|p[12]|ptv|误差|误判|rmse|error|阈值|threshold|通量|逆流|截面|测量平面|量程|plane|venc|种子|门槛|体模/.test(q)){
    const g=v.inlet;
    if(/均值|平均|峰值|mean|peak|maximum inflow|周期多长|period|最高流量/.test(q)){

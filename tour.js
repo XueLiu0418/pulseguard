@@ -29,7 +29,7 @@ function cover(still){
  <div class="row">${link(launch(),L('并排查看两组流场','Compare both fields'),true)}${link('results',L('研究结果','Findings'))}</div>
  </div>
  <div class="gdisplay">
- <div class="gcontrols"><b>SUB-023</b>${still?'':group('tourarm',[[0,L('通用','Generic')],[1,L('移植 MRI','Donor MRI')]],arm,L('入口','Inflow'),'small')+icons('tourhome','rotate-ccw',L('恢复视角','Reset view'))}</div>
+ <div class="gcontrols"><b>SUB-023</b>${still?'':group('tourarm',[[0,L('通用','Generic')],[1,L('外部 MRI','Donor MRI')]],arm,L('入口','Inflow'),'small')+icons('tourhome','rotate-ccw',L('恢复视角','Reset view'))}</div>
  ${still?still:`<canvas id="gscene" tabindex="0" aria-label="${L('三维流场，拖动旋转或用方向键操作','3D flow field. Drag to rotate or use the arrow keys.')}"></canvas>`}
  <div class="glegend"><span>0</span><i style="background:${gradient}"></i><span>1.2 m/s</span></div>
  <div class="gscrub"><span id="gtime">${F(100*S.t/frames(),0)}%</span>
@@ -65,7 +65,7 @@ function steps(){
   [L('从 MRI 截面积分流量','Integrate a flow MRI section'),L('检查测量区、法向、背景校正和相邻截面。在入口模板中观察等均值处理改变了哪条曲线，比较时保留各实验的周期。','Check the ROI, normal, background correction and neighboring planes. In the inflow library, identify which curve was rescaled to match the mean. Keep each experiment’s cardiac period.'),
    [link('image?mri',L('截面测流','Flow MRI')),link('rules?view=inlets',L('九条入口波形','Nine inflows')),link('config',L('提取记录参数','Extract parameters'))],
    [local('Flow_MRI/sub-01_~.html',L('供者 01','Donor 01')),local('Flow_MRI/sub-02_~.html',L('供者 02','Donor 02')),local('Knowledge/Inlet_Samples.csv',L('入口数据','Waveforms'))]],
-  [L('比较点云预测与有限元结果','Compare predictions with simulation'),L('用同一网格比较通用入口与移植入口。拖动时间轴观察三维射流方向，核对瘤颈流量和数值残差。九例大脑中动脉几何的数值试验与合成几何的泛化试验分开报告。','Compare generic and donor inflow on one mesh. Scrub through time to inspect jet direction, neck flux and numerical residuals. The nine MCA simulations and synthetic cross-geometry tests answer different questions.'),
+  [L('比较点云预测与有限元结果','Compare predictions with simulation'),L('用同一网格比较通用入口与外部 MRI 入口。拖动时间轴观察三维射流方向，核对瘤颈流量和数值残差。九例大脑中动脉几何的数值试验与合成几何的泛化试验分开报告。','Compare generic and donor inflow on one mesh. Scrub through time to inspect jet direction, neck flux and numerical residuals. The nine MCA simulations and synthetic cross-geometry tests answer different questions.'),
    [link('flow?compare=023&frame=5',L('看最大角差','Peak difference')),link('fold',L('点云预测','Point model')),link('aneug?id=stable_11&seed=129',L('合成几何留出','Synthetic holdout')),link('predict',L('理想分叉','Idealized model'))],
    [local('MCA/SUB-023_~.html',L('20 相对照报告','20-phase comparison')),local('Models/AneuG_~.html',L('点云留出报告','Holdout report'))]],
   [L('用同一患者的瘤腔测量评分','Score against each participant’s MRI'),L('两例分别来自基底动脉尖和颈内动脉。上游测流与瘤腔评分区在空间上分开，来自同一次采集。它们能检验这些位置上的一致性，大脑中动脉仍缺独立复扫验证。','The basilar-tip and internal carotid cases separate upstream and sac voxels within one acquisition. They test agreement at these positions. Independent repeat-scan validation for MCA aneurysms remains open.'),
@@ -94,7 +94,7 @@ export function draw(){
  renderScene(el,{obj:cam,inlet:arm,mode:'section',raw:D.mca,trace:D[code+'_'+k],it:t,limit:1.2,jet:table()[k].distance.jet[t],seg:'distance',labels:false});
  $('#gtime').textContent=F(t*100/frames(),0)+'%';
  $('#gangle').textContent=F(angles()[t],2)+'°';$('#gphase').value=t+1;
- $('.gintro .primary').href='./?lang='+here()+'#'+launch()
+ $('.gintro .primary').href=(offline?origin+'?lang='+here():'')+'#'+launch()
 }
 export function bind(api){
  const el=$('#gscene');controls(el,cam,draw);$('#gphase').oninput=e=>api.setPhase(+e.target.value-1)

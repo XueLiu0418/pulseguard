@@ -30,7 +30,7 @@ export function classify(key,body){
 }
 export function publicSession(raw,allowed,includeAll){
  if(!raw||raw.api!==1||typeof raw.solver!=='boolean'||typeof raw.geometry!=='boolean'||!Number.isSafeInteger(raw.mb)||raw.mb<0)throw Error('Session');
- const t={api:1,records:!!raw.records,token:'local-companion',solver:raw.solver,geometry:raw.geometry,busy:!!raw.busy,mb:raw.mb,ready:!!raw.ready};
+ const t={api:1,records:!!raw.records,prior:!!includeAll,token:'local-companion',solver:raw.solver,geometry:raw.geometry,busy:!!raw.busy,mb:raw.mb,ready:!!raw.ready};
  for(const k of ['run','caseRun','idealRun'])t[k]=(includeAll||allowed.has(raw[k]?.id))?raw[k]||null:null;
  return t
 }

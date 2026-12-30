@@ -7,7 +7,8 @@ import {records,jobProgress} from './run_history.js';
 import {fromVolume,maskData,readExchange,equalMask,preflight,samples,validateConfig,parseQ,profile,nearestVertex} from './mesh_io.js';
 import {locator,portName,centreAt,updateLocator,hookLocator} from './mesh_locator.js';
 import {elementCard,drawElement,bindElement,actElement} from './element_view.js';
-import {scenePanel,portsPanel,analysisPanel,probePanel,bindViewer,viewerAction,drawViewer,saveDocument,savePhase,saveVTK,saveVertex,nameOfCase} from './mesh_result.js';
+import {resolveVertex,reading} from './mesh_agent.js';
+import {probeFields,originNote,scenePanel,portsPanel,analysisPanel,probePanel,bindViewer,viewerAction,drawViewer,saveDocument,savePhase,saveVTK,saveVertex,nameOfCase} from './mesh_result.js';
 import {resetCam} from './viewer.js';
 import {chart} from './plots.js';
 import {studyFile} from './resource.js';
@@ -70,16 +71,17 @@ function restoreVol(v,ix,q,reset){
 }
 function activate(doc,origin,id=null){
  const sameInput=s&&equalMask(s.mask,doc.mask);
- if(!sameInput){
+ if(!sameInput||id){
   newState(copy(doc.mask),doc.raw,doc.mask.shape.map(x=>Math.floor(x/2)));
   centreAt(s,inset().center);s.w=defaultWave()
  }
  if(id){
   s.id=id;s.example=id;s.edited=false;
-  const lab=D['tof_'+id];
+  const lab=D[id==='023'?'tof':'tof_'+id];
   if(lab?.labels===doc.mask.labels){const b=atob(lab.image);s.image=Uint8Array.from(b,c=>c.charCodeAt(0))}
  }
  if(doc.base){
+  if(!id)s.example=null;
   s.box=doc;s.seg='distance';s.mode=doc.config?'section':'shell';
   s.ports=!doc.config;s.tab=doc.config?'result':'mesh';s.probe=nearestVertex(doc.view,doc.base.display.sections.distance.center);
   s.probeActive=false;s.origin=origin;s.focus=2;s.max=null;s.approved=false;
@@ -111,7 +113,7 @@ async function refresh(){
 async function loadWorked(k){
  const rec=D.worked[k];if(!rec||!Object.hasOwn(D.worked,k)||!/^\d{3}$/.test(k))throw Error('Case');
  const epoch=++serial;
- const [d]=await Promise.all([studyFile('worked_'+k+'.json'),data('tof_'+k)]);
+ const [d]=await Promise.all([studyFile('worked_'+k+'.json'),data(k==='023'?'tof':'tof_'+k)]);
  if(!d.ok)throw Error('HTTP '+d.status);
  const doc=await readExchange(await d.arrayBuffer(),rec.field);
  if(epoch!==serial||S.page!=='mesh')return;
@@ -121,9 +123,17 @@ async function loadWorked(k){
 export async function setup(){
  await Promise.all([data('case_presets'),data('worked'),refresh()]);
  if(S.backFromStation&&s&&!S.buildMask&&!S.meshWave)return;
- const target=new URLSearchParams(location.hash.split('?')[1]||'').get('example');
+ const args=new URLSearchParams(location.hash.split('?')[1]||''),target=args.get('example');
+ S.t=Number.isInteger(S.t)?num(S.t,0,19):3;
  if(location.hash!==liveURL){link='';liveURL=location.hash}
- if(target&&target!==link&&!S.buildMask&&Object.hasOwn(D.worked,target)){await loadWorked(target);link=target}
+ if(target&&target!==link&&!S.buildMask&&Object.hasOwn(D.worked,target)){
+  await loadWorked(target);
+  if(S.page!=='mesh'||s?.example!==target)return;
+  link=target;
+  if(/^(?:[1-9]|1\d|20)$/.test(args.get('frame')||''))S.t=+args.get('frame')-1;
+  if(['distance','binary','extended','hull'].includes(args.get('cut')))s.seg=args.get('cut');
+  if(/^\d{1,8}$/.test(args.get('node')||'')&&+args.get('node')<s.box.base.anatomy.nodes){s.probe=+args.get('node');s.probeActive=true}
+ }
  else if(!s||S.buildMask||s.vol&&!s.example&&!target){
    const {vol,ix,qc}=await selectedVolume();
    if(fallback?.vol===vol&&S.buildMask){s=fallback;fallback=null}
@@ -142,7 +152,8 @@ const actionRows=()=>`<div class="card mxnav"><div class="mxsteps">${choiceTab()
  <div class="row mxextras">${btn('mx-file',L('导入文件','Open file'),'folder-open','tiny')}<input hidden type="file" accept=".pgmask,.pgmesh,.pgsolve,.pgfield" id="mx-in">
  ${session?.records?btn('mx-records',L('任务记录','Job history'),'history','tiny'):''}
  ${s.example&&fallback?btn('mx-back',L('返回我的分析','My analysis'),'arrow-left','tiny'):''}
- ${Object.entries(D.worked).map(([id,x])=>btn('mx-worked',L('实例 ','Example ')+id+' · P'+x.order,'box','tiny','data-v="'+id+'" '+(s.example===id&&solved()?'disabled':''))).join('')}</div></div>`;
+ <label class="mx-saved">${I('box',15)} <select id="mx-example" aria-label="${L('打开已计算实例','Open a solved example')}"><option value="">${L('已求解实例','Solved cases')} · ${Object.keys(D.worked).length}</option>${Object.entries(D.worked).map(([id,x])=>`<option value="${id}" ${s.example===id&&activeMesh()&&solved()&&s.tab==='result'?'selected':''}>SUB-${id} · P${x.order}/P1 · ${x.tets.toLocaleString('en-US')} ${L('单元','cells')}</option>`).join('')}</select></label>
+ ${session?.geometry?'':btn('ws-connect',L('连接本机','Connect locally'),'laptop-minimal','tiny')}</div></div>`;
 function stepInputs(){
  const p=inset(),split=s.mask.split_last;
  const vec=(key,text)=>`<div class="mxvec"><span class="fine">${text}</span><div>${['R','A','S'].map((name,i)=>`<label>${name}<input type="number" step="any" data-vec="${key}" data-index="${i}" value="${exact(p[key][i])}"></label>`).join('')}</div></div>`;
@@ -161,6 +172,7 @@ function cutCheck(){
  let info,checks,why='';
  try{info=maskData(s.mask);checks=preflight(s.mask,info.raw)}catch(e){why=e.message}
  const safe=checks?.every(x=>x.safe),fit=checks?.[0]?.neck;
+ const sample=s.id&&Object.hasOwn(D.worked,s.id)?s.id:'';
  const cm=checks?.map((u,k)=>checkRow(u.safe?'ok':'review',portName(k,s.mask.split_last),F(u.gap,2)+' mm',L('切除侧前景体素 ','Foreground voxels beyond cut ')+u.out)).join('')||'';
  return `${cardTitle('shield-check',L('切面预检','Check cut positions'),flag(safe?L('可构网','Ready to mesh'):L('需复核','Review'),safe?'ok':'review'))}
  <p class="fine">${L('下列数值为瘤囊体素中心至各裁切面的最小保留距离。每项必须大于 0.02 mm。','Minimum clearance from sac voxel centres on the retained side of each cut. Every value must exceed 0.02 mm.')}</p>
@@ -169,7 +181,9 @@ function cutCheck(){
  ${info?`<p class="fine gap-sm">${L('载瘤动脉','Artery')} ${info.p} · ${L('瘤囊','Sac')} ${info.s} · ${L('手工瘤颈','Manual neck')} ${info.neck} vox</p>`:''}
  <div class="row gap-sm">${btn('mx-download-mask',L('导出 .pgmask','Save .pgmask'),'download',session?.geometry?'tiny':'primary',safe?'':'disabled')}
  ${session?.geometry?btn('mx-build',busy()?L('本机忙','Local job active'):L('在本机构网','Build mesh locally'),'cpu','primary',safe&&!busy()?'':'disabled'):''}
- ${activeMesh()?btn('mx-step',L('查看网格','Inspect mesh'),'arrow-right','tiny','data-v="mesh"'):''}</div>
+ ${!activeMesh()&&sample?btn('mx-worked',L('对照公开实例 ','Open worked case ')+sample,'box','tiny','data-v="'+sample+'"'):''}
+  ${activeMesh()?btn('mx-step',L('查看网格','Inspect mesh'),'arrow-right','tiny','data-v="mesh"'):''}</div>
+ ${!activeMesh()&&sample?`<p class="fine gap-sm">${L('公开实例保留原始标签和指定裁面。修改后须重新构网，可用“返回我的分析”恢复当前操作。','Worked cases keep their original labels and cuts. Edited inputs require a new mesh. Use My analysis to return to your edits.')}</p>`:''}
  ${kitDownload()}
  <p class="fine gap-sm">${session?.geometry?L('仅向本机服务传递掩膜和裁切参数，不发送灰度影像。','Only labels and cut parameters are passed to this computer. Grayscale images stay in this tab.'):L('将 .pgmask 拖到本机版 Geometry.cmd，然后在此导入 review.pgmesh。','Drop the .pgmask on Geometry.cmd in the local kit, then open review.pgmesh here.')}</p>`
 }
@@ -204,7 +218,8 @@ function operations(){
  return `<section class="card pad">${cardTitle('download',L('分析文件','Analysis files'))}
  <div class="row">${s.tab==='mesh'&&canSolve()?btn('mx-step',L('设置入口和求解','Set inflow and solve'),'arrow-right','primary','data-v="solve"'):''}
  ${solved()?btn('mx-doc',L('导出报告','Save report'),'file-text',s.tab==='result'?'primary':'')+btn('mx-data',L('四截面 CSV','Four-section CSV'),'download','tiny'):''}
- ${btn('mx-output',solved()?'.pgfield':'.pgmesh','download','tiny')}${s.tab==='mesh'?btn('mx-vtk','VTK','download','tiny'):''}${btn('mx-download-mask','.pgmask','download','tiny')}</div>
+ ${s.tab==='result'&&s.example&&solved()?btn('mx-share',L('复制相位与节点链接','Copy phase and vertex link'),'link','tiny'):''}
+  ${btn('mx-output',solved()?'.pgfield':'.pgmesh','download','tiny')}${s.tab==='mesh'?btn('mx-vtk','VTK','download','tiny'):''}${btn('mx-download-mask','.pgmask','download','tiny')}</div>
  <p class="fine gap-sm">${L('文件含空间坐标和标签。线性 VTK 只保存顶点值。二次速度需在单元面板载入高阶场，另存十节点 VTK。','Files include coordinates and labels. Linear VTK stores vertices only. To export ten-node cells, open the quadratic field in the in-cell panel.')}</p>
  </section>`
 }
@@ -271,7 +286,7 @@ async function receive(t,user){
   if(s!==anchor||s.rev!==rev||S.page!=='mesh')return;
   if(!user&&(x.config&&!matchesPlan(x.config)||!equalMask(x.mask,s.mask)||s.tab!==(t.kind==='mask'?'cut':'solve')))return;
   if(user&&(!equalMask(x.mask,s.mask)||x.config&&!matchesPlan(x.config))&&!confirm(L('载入另一份本机任务？未保存的求解设置会被替换。','Load another local job and replace unsaved solver settings?')))return;
-  x.jobId=t.id;activate(x,'local');lastLoaded=t.id;watching=null;pending=false;await api.render();window.scrollTo(0,0)
+  x.jobId=t.id;activate(x,'local');wipeLink();lastLoaded=t.id;watching=null;pending=false;await api.render();window.scrollTo(0,0)
  }catch(e){problemOf(e)}finally{pending=false;updateStatus()}
 }
 async function follow(){
@@ -321,6 +336,11 @@ export function draw(){
  else{drawViewer(s);if(s.tab==='result')drawElement(s)}
 }
 export function bind(t){
+ $('#mx-example').onchange=e=>{
+  const id=e.target.value;if(!Object.hasOwn(D.worked,id))return;
+  e.target.disabled=true;
+  action('mx-worked',id,e.target,t).finally(()=>{if($('#mx-example')===e.target)e.target.disabled=false})
+ };
  api=t;const embed=s;
  clearTimeout(timer);
  if(session?.busy||session?.caseRun?.status==='done'&&watching===session.caseRun.id&&lastLoaded!==watching)timer=setTimeout(follow,1100);
@@ -400,6 +420,14 @@ export async function action(k,v,el,a){
   if(k==='mx-solve')return await submit('case');
   if(k==='mx-output')return save('PulseGuard-'+s.box.base.mesh_sha256.slice(0,10)+(solved()?'.pgfield':'.pgmesh'),s.box.text);
   if(k==='mx-doc'){api.stop();return await saveDocument(s)}
+  if(k==='mx-share'&&s.example&&activeMesh()&&solved()&&s.tab==='result'){
+   const u=new URL(location.href);
+   u.search='?lang='+L('zh','en');u.hash='mesh?example='+s.example+'&frame='+(S.t+1)+'&cut='+s.seg+'&node='+s.probe;
+   history.replaceState(null,'',u);link=s.example;liveURL=location.hash;
+   try{await navigator.clipboard.writeText(u.href);toast(L('已复制当前相位与节点链接。','Phase and vertex link copied.'))}
+   catch{toast(L('链接已更新，可从地址栏复制。','Link updated. Copy it from the address bar.'))}
+   return
+  }
   if(k==='mx-data')return savePhase(s);
   if(k==='mx-vertex')return saveVertex(s);
   if(k==='mx-vtk')return saveVTK(s);
@@ -448,7 +476,12 @@ export async function action(k,v,el,a){
  }catch(e){problemOf(e)}
 }
 
+export function resolveProbe(point,t){return resolveVertex(s,point,t)}
+export function chooseProbe(i,api){
+ s.probe=i;s.probeActive=true;probeFields(s);api.draw()
+}
 export function agentReading(){
+ if(s.tab==='result'&&solved()&&activeMesh())return reading(s,S.t,label(),originNote(s));
  const yes=v=>v?L('是','Yes'):L('否','No');
  const metrics=[[L('端面数','Port planes'),s.mask?.planes?.length??'—'],[L('网格匹配','Matching mesh'),yes(activeMesh())],[L('几何可求解','Geometry ready'),yes(canSolve())],[L('人工确认','User review'),yes(s.approved)]];
  const note=(!activeMesh()?L('网格缺失或与当前掩膜不匹配，请重新构网。','Build a matching mesh for this mask first. '):!canSolve()?L('检查端面、连通性与网格质量。','Review the ports, connectivity and mesh quality. '):L('启动前还需检查波形、单位、入口出口与求解设置。','Check the waveform, units, ports and solver settings before launching. '))+L('COMSOL 由本机求解服务执行。网页可导出任务并回读结果。','COMSOL runs through the local solver service. This site exports jobs and reads their results.');

@@ -102,7 +102,7 @@ function controlsPanel(){
  <div class="formpg">${L('净流量校正','Zero-flux projection')}${group('fproj',Object.entries(constraints()),st.cut,L('校正截面','Constraint'),'small')}</div>
  <p class="fine">${st.cut==='hull'?L('凸包边缘位于流体内。这里故意用它校正，用于检验错误约束的影响。','This hull has free edges. Its use here is a deliberate test of an invalid constraint.'):st.cut==='attached'?L('仅调整内部顶点，使贴壁界面净流为零。动量与射流仍需独立核验。','This changes interior velocities to make the attached flux zero. Momentum and jet fidelity still need checking.'):L('可比较两种强制零净流的校正。所有误差都在同一贴壁界面评估。','Test two zero-flux projections. Jet and flux comparisons always use the attached section.')}</p>
  <div class="formpg"><div class="spread"><label for="fold-wave">${L('入口流量','Inlet flow')} <small>mL/s${st.source==='measured'?' · '+active().trace:st.section?.trace?' · '+ea(st.section.trace):''}</small></label>${btn('fold-sample',L('测流','Flow MRI'),'scan-line','text tiny')}</div>
- ${group('fsrc',[[0,L('通用','Generic')],[1,L('移植 MRI','MRI')],['custom',L('自定义','Custom')]],st.stale?'custom':Math.max(-1,cases.indexOf(st.source))<0?'custom':cases.indexOf(st.source),L('波形来源','Waveform'),'small')}
+ ${group('fsrc',[[0,L('通用','Generic')],[1,L('外部 MRI','Donor MRI')],['custom',L('自定义','Custom')]],st.stale?'custom':Math.max(-1,cases.indexOf(st.source))<0?'custom':cases.indexOf(st.source),L('波形来源','Waveform'),'small')}
  <textarea id="fold-wave" spellcheck="false" rows="4">${ea(st.draft)}</textarea></div>
  <p class="fine">${L('12 或 20 个等间隔值，范围 1–4.5，周期 896 ms。修改后先运行预测，再用同一波形的仿真复核。','Use 12 or 20 values from 1 to 4.5 over 896 ms without a duplicate endpoint. Run the prediction first, then compare with a simulation of the same wave.')}</p>
  <div class="spread gap-sm"><div class="row">${btn('fscale','−5%','','tiny','data-v="0.95"')}${btn('fscale','+5%','','tiny','data-v="1.05"')}</div>${btn('frun',L('运行预测','Run prediction'),'play','primary')}</div>
@@ -129,7 +129,7 @@ function resultPanel(){
  ${stat(L('截面平均净流比','Mean residual'),F(rr),'%')}</div>
  <div class="callout warn">${I('circle-alert',17)} ${st.real?warning()+L(' 相对速度误差为 ',' Relative L2 velocity error is ')+F(z.rel)+L('%。','%.'):L('没有对应的仿真参照。下方只给出与通用入口预测的差异。','No matched simulation. Differences below use the generic prediction for comparison.')}
  ${st.real?.meta?L(' 已载入同一波形的仿真。',' Simulation uses this same waveform. ')+ea(st.matched):''}
- ${st.matches?L('这组 12 相流量在全部 20 个求值时刻与移植 MRI 预设相符，容差为 0.000001 mL/s。','These 12 samples match the MRI preset within 0.000001 mL/s at all 20 evaluation times.'):''}
+ ${st.matches?L('这组 12 相流量在全部 20 个求值时刻与外部 MRI 预设相符，容差为 0.000001 mL/s。','These 12 samples match the MRI preset within 0.000001 mL/s at all 20 evaluation times.'):''}
  ${st.cut==='none'?'':L('校正前的贴壁净流比为 ',' Initial attached residual ')+F(init)+'%'+(st.real?' · RMSE '+F(b.rmse,2)+' mm/s · '+F(b.angle)+'°':'')}</div>
  <div class="grid half gap"><div><h3>${st.real?L('逐相角度误差','Angular error'):L('与通用波形的夹角','Angle vs generic')} <small>°</small></h3><div class="plot"><canvas id="fold-angle"></canvas></div></div>
  <div><h3>${L('贴壁界面净流比','Attached residual')} <small>%</small></h3><div class="plot"><canvas id="fold-res"></canvas></div></div></div>
@@ -180,7 +180,7 @@ function summary(){
    const r=groups.map(g=>c[i][g+'_'+k]);return `<tr class="${i===st.id?'netline':''}"><td>${btn('fold-switch','SUB-'+i+(i==='025'?' *':cohortRuns(i)[0].transfer?(i==='024'?' ‡':' †'):''),'','tiny','data-v="'+i+'"')}</td>${r.map(v=>'<td>'+F(v.sac_rmse_mm_s,2)+'</td>').join('')}<td>${F(r[2].jet_error_deg)}°</td><td>${F(r[2].sac_rel_l2_pct,1)}%</td></tr>`
  }).join('')}</tbody></table></div>
  <p>${L('先对三个种子的预测场求均值，再计算瘤内加权误差。单次训练结果收录在逐项 CSV 中。SUB-025 有三个出口，作为额外挑战。','Metrics use the mean field of the three seeds. The CSV also includes individual runs. SUB-025 has three outlets and is a separate challenge.')}</p>
- <p>${L('† 044、049 的几何和移植入口在锁定模型后才加入。‡ 024 单独采用放宽筛选。这三例的两条波形分开列在下表。','† Geometries 044 and 049 and the sub-02 waveform were added after model design. ‡ Case 024 used relaxed eligibility. Their two traces are listed separately below.')}</p>
+ <p>${L('† 044、049 的几何和外部入口在锁定模型后才加入。‡ 024 单独采用放宽筛选。这三例的两条波形分开列在下表。','† Geometries 044 and 049 and the sub-02 waveform were added after model design. ‡ Case 024 used relaxed eligibility. Their two traces are listed separately below.')}</p>
  <h3>${L('锁定预测后生成的仿真参照','Simulations after prediction lock')}</h3>
  <div class="scroll"><table><thead><tr>${['ID',L('入口','Input'),'Stokes + '+L('物理','physics'),'Oseen + '+L('物理','physics'),L('Oseen 角误差','Oseen angle'),L('Oseen 净流比','Oseen residual')].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${['044','049','024'].map(i=>['general','measured'].map((src,l)=>{
  const [y,x]=['stokes','oseen'].map(s=>D.transfer_set[s][i]['weak_ensemble_'+k].by_trace[src]);

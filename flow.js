@@ -41,7 +41,7 @@ export function flowShell(){
  <div class="stats"><div class="stat"><span>${L('面积','Section area')}</span><strong>${F(top.area_mm2)}<small>mm²</small></strong></div>
  ${stat(L('周期平均夹角','Mean angle'),F(avg(phases()),3),'°')}
  ${stat(L('通用入口净流比','Generic residual'),F(A.mean_fraction),'%')}
- ${stat(L('移植入口净流比','MRI residual'),F(B.mean_fraction),'%')}</div>
+ ${stat(L('外部 MRI 净流比','Donor MRI residual'),F(B.mean_fraction),'%')}</div>
  <div class="grid half"><div><div class="spread"><h3>${L('两工况射流夹角','Jet angle between inlets')} <small>°</small></h3>${btn('peak',L('定位最大夹角','Go to largest angle'),'crosshair','text')}</div><div class="plot"><canvas id="anglePlot"></canvas></div></div><div><div class="spread"><h3>${L('截面净流比','Section residual')} <small>%</small></h3>${timelineLegend(...flowLabels())}</div><div class="plot"><canvas id="imbPlot"></canvas></div></div></div>
  <div class="scroll" id="readings"></div><p class="fine gap-sm">${L('净流比 = |流入 − 流出| ÷ 流入。射流方向按流入速度加权。夹角描述两个工况的差异，不能用于判断准确性。','Residual = |inflow − outflow| / inflow. Jet direction uses positive normal velocity weights. The angle measures disagreement between scenarios. Accuracy requires a reference.')}</p></section>
  <div class="grid half gap"><section class="card pad">${cardTitle('list-checks',L('数值复核','Numerical checks'),flag(inletTitle(S.k),'info'))}
@@ -53,7 +53,7 @@ export function flowShell(){
  </section><section class="card pad content">${cardTitle('database',L('来源与建模假设','Sources and assumptions'))}
  <p>${L('几何来自公开 TOF-MRA 分割。流体按牛顿流体建模，密度 1,060 kg/m³，动力黏度 3.5 mPa·s，刚性壁面，共 '+ncap+' 个零表压出口。','The TOF-MRA segmentation defines a rigid-wall domain. The model uses Newtonian flow with density 1,060 kg/m³, viscosity 3.5 mPa·s and zero gauge pressure at all '+ncap+' outlets.')}</p>
  ${['044','049'].includes(active().id)?'<p class="callout">'+L('原始标签只指明大脑中动脉，尚未独立确认分叉位置。','The source label specifies the MCA. The bifurcation site has not been independently confirmed.')+'</p>':''}
- <p><b>ds006212 · ${active().trace}</b>　${L('仿真统一采用 896 ms 周期。','All simulations use a common 896-ms period. ')}${L('移植入口来自另一位健康志愿者的右侧 M1，部分病例侧别不同。通用入口改编自 AneuG-Flow。两者的波形和均值均不同，不能据此比较临床准确性。','The right M1 trace comes from a different healthy volunteer. It may be contralateral. The generic trace adapts AneuG-Flow. Both amplitude and shape vary. These data cannot establish clinical accuracy.')}</p>
+ <p><b>ds006212 · ${active().trace}</b>　${L('仿真统一采用 896 ms 周期。','All simulations use a common 896-ms period. ')}${L('外部波形来自另一位健康志愿者的右侧 M1，部分病例侧别不同。通用入口改编自 AneuG-Flow。两者的波形和均值均不同，不能据此比较临床准确性。','The right M1 trace comes from a different healthy volunteer. It may be contralateral. The generic trace adapts AneuG-Flow. Both amplitude and shape vary. These data cannot establish clinical accuracy.')}</p>
  <div class="row gap-sm">${link('https://doi.org/10.18112/openneuro.ds005096.v1.0.3','TOF · ds005096')}${link('https://doi.org/10.18112/openneuro.ds006212.v1.0.3','4D flow · ds006212')}${link('https://huggingface.co/datasets/whding123/AneuG-Flow','AneuG-Flow')}</div>
  <div class="row gap">${btn('counter',L('为什么会漏算','Incomplete sections'),'slice')}${btn('goto-fold',L('比较点云预测','Compare point model'),'network')}${btn('case-image',L('复核原始分割','Review masks'),'scan-eye')}${btn('flowcsv',L('逐相位数据','Phase data'),'download')}</div></section></div>`
 }

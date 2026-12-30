@@ -25,6 +25,15 @@ PulseGuard lets researchers examine how inflow, ostium definition and numerical 
 - Nine MCA geometries have numerical comparisons with unpaired waveforms. Two anatomies with in vivo measurements use different regions of a single scan per case. These basilar tip and internal carotid anatomies also underpin the matched physical replicas. Independent repeat-scan validation in MCA aneurysms remains open.
 - Files load on demand. Optional language processing downloads about 429 MB of model weights on first use. New COMSOL solves require a licensed installation. The interface links to the local tools, input formats and import controls.
 
+## 运行环境 · Offline edition
+
+[在线自检](https://xueliu0418.github.io/pulseguard/?lang=zh#workspace) · [Workspace](https://xueliu0418.github.io/pulseguard/?lang=en#workspace) · [完整离线版 / Full ZIP](https://github.com/XueLiu0418/pulseguard/releases/latest/download/PulseGuard_Offline.zip) · [SHA-256](https://github.com/XueLiu0418/pulseguard/releases/latest/download/SHA256SUMS.txt)
+
+- Ctrl K 打开全部工具。可试用[第 5 帧的节点 3511](https://xueliu0418.github.io/pulseguard/?lang=zh#mesh?example=023&frame=5&cut=distance&node=3511)或[二次单元实例](https://xueliu0418.github.io/pulseguard/?lang=zh#mesh?example=025)。影像复核、模型预测、在体及体模对照、报告导出可以打开即用。新建网格需要本机依赖。新仿真另需已授权的 COMSOL 6.2。
+- Windows 64 位、Python 3.12。解压完整包后运行 Verify.cmd 检查文件，Preview_CN.cmd 启动。只需连接现有网页时，下载[小型配套工具](data/PulseGuard_LocalTools.zip)，先运行 Setup.cmd 安装构网依赖，再用 Connect_CN.cmd。保留两个页面并在本机窗口确认。也可通过文件交换任务。
+- Press Ctrl K for All tools or try [a vertex in frame 5](https://xueliu0418.github.io/pulseguard/?lang=en#mesh?example=023&frame=5&cut=distance&node=3511) and [a quadratic example](https://xueliu0418.github.io/pulseguard/?lang=en#mesh?example=025). Review images, run predictions, inspect measurements and export reports directly. New meshes use local packages. New simulations also require a licensed COMSOL 6.2 installation.
+- On 64-bit Windows with Python 3.12, extract the full edition, verify with Verify.cmd and open Preview_EN.cmd. To pair an existing page, get the [small companion](data/PulseGuard_LocalTools.zip) and run Setup.cmd, then Connect_EN.cmd. Confirm on the local page and keep both tabs open. File exchange also works.
+
 ## 发布与复核 · Serving and verification
 
 This repository contains the static release. From the parent directory, serve the pulseguard folder with `python -m http.server 8010 --bind 127.0.0.1` and open `http://127.0.0.1:8010/pulseguard/`. Use the standalone local runner for a licensed solver. Opening the HTML as a file cannot load JavaScript modules. The website verifies both compressed and decoded bytes for losslessly packed resources. See [packed_files.js](packed_files.js) for original lengths and SHA-256 values.

@@ -76,6 +76,7 @@ function sample(z,k,j){
  return values
 }
 function table(head,rows){return `<div class="mxtable"><table><thead><tr>${head.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map((v,j)=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
+export const originNote=s=>s.example?L('SUB-'+s.example+' · 使用公开标签重新构网。MRI 波形来自另一位志愿者。此例演示完整求解流程，与研究原网格上的点云验证分开统计。','SUB-'+s.example+' · Remeshed from public labels with a different volunteer’s MRI waveform. This worked solve is separate from point model validation on the original mesh.'):'';
 const metrics=s=>{
  const v=s.box.base.report,t=S.t,k=s.seg;
  const q=arms.map(arm=>v[arm][k]);
@@ -91,9 +92,11 @@ function qc(s){
  const row=(label,fn)=>[label,...arms.map(k=>fn(r[k]))];
  return `<section class="card pad">${cardTitle('shield-check',L('数值检查','Numerical checks'))}
  ${table(['%',flowLabel(0),flowLabel(1)],[
- row(L('最大端口不平衡','Maximum port imbalance'),v=>F(Math.max(...v.mass_pct),4)),
+ row(L('最大端口不平衡','Maximum port imbalance'),v=>F(Math.max(...v.mass_pct.map(Math.abs)),4)),
+ row(L('瘤颈周期平均不平衡','Mean neck imbalance'),v=>F(v[s.seg].mean_fraction,4)),
  row(L('末周期首尾差','Cycle endpoint difference'),v=>F(v.periodic_pct,5)),
  row(L('最大入口偏差','Max inlet mismatch'),v=>F(v.profile_max_pct,4))])}
+ ${s.example?`<p class="fine gap-sm">${ea(originNote(s))}</p>`:''}
  <p class="fine gap-sm">${L('端口收支、周期重复性和瘤颈收支是三个独立检查。微小的端口误差不能保证局部守恒。','Global port balance, endpoint agreement and neck balance are separate checks. Small port errors do not establish local conservation.')}</p>
  <details class="gap-sm"><summary>${L('原始字段校验','Source verification')}</summary>
  <p class="fine gap-sm">${L('独立重建端口流量最大差','Largest port reintegration difference')} ${Math.max(...arms.map(k=>r[k].port_err_ml_s)).toExponential(2)} mL/s<br>${L('独立插值最大差','Largest interpolation difference')} ${Math.max(...arms.map(k=>r[k].probe_err_m_s)).toExponential(2)} m/s</p>
@@ -110,7 +113,8 @@ export function probePanel(s){
  <div class="row gap-sm">${btn('mx-vertex',L('导出节点时序','Vertex trace'),'download','tiny')}${btn('mx-vtk',L('当前相位线性 VTK','Linear VTK · phase'),'download','tiny')}</div>
  </section>`
 }
-function probeFields(s){
+export function probeFields(s){
+ const b=$('[data-act="mx-pick"]');if(b)b.innerHTML=I('crosshair',16)+ (s.probeActive?L('退出选点','Finish picking'):L('在图上选点','Pick on model'));
  if(!$('#mx-id'))return;
  $('#mx-id').value=s.probe;
  portPoint(s.box.view,s.probe).forEach((v,i)=>$('#mx-r'+i).value=F(v,5))
@@ -210,13 +214,13 @@ export async function saveDocument(s){
  *{box-sizing:border-box}body{margin:auto;padding:4%;font:15px/1.55 Segoe UI,Microsoft YaHei,sans-serif;max-width:1160px;color:#182747}h1{font-size:2em;margin-top:.3em}h2{font-size:1.22em;margin:1.6em 0 .5em}small,footer{color:#56667e;overflow-wrap:anywhere}header{color:#344bc0;font-weight:bold;letter-spacing:.09em}main{display:grid;grid-template-columns:1fr 1fr;gap:.6em}figure{margin:0;overflow:hidden;border:1px solid #d3dee8;border-radius:14px;background:${S.dark?'#162335':'#eff5fa'}}img{width:100%;display:block}figcaption{font-weight:600;padding:.7em 1em;color:${S.dark?'#deefff':'#132951'}}.pg-plates summary{font-weight:600;cursor:pointer;padding:12px 0}.pg-plates main{margin:12px 0}h3{font-size:1em;break-after:avoid}.pg-local{border-top:1px solid #d3dee8;margin-top:2em}.mxtable{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}td,th{white-space:nowrap;text-align:right;border-bottom:1px solid #e1e9f5;padding:.58em}td:first-child,th:first-child{text-align:left}th{background:#eff3f9}.note{background:#faf0f3;color:#833756;padding:1em;border-radius:.5em}footer{margin-top:2em;border-top:1px solid #d3dce5;padding-top:1em}@media print{h2{break-after:avoid}main,tr{break-inside:avoid}body{padding:0}.pg-local{break-before:page}.mxtable{overflow:visible}table{font-size:8.5pt}td,th{padding:4pt;white-space:normal}tr{page-break-inside:avoid}}
  </style></head><body><header>PULSEGUARD / ${file}</header><h1>${L('自定义血管仿真记录','Custom vascular simulation')}</h1>
  <p>COMSOL 6.2 · ${settings(s)} · ${L('最后一个周期，20 个相位','Final cycle, 20 phases')}</p>
- <p class="note">${L('只用于数值研究。输入波形和解剖的患者配对关系未经核实。两组解的差异不能表示哪组更接近实测值。','Research use only. Pairing of inflow and anatomy has not been established. A difference between solutions cannot establish which is closer to measurement.')}</p>
+ <p class="note">${s.example?ea(originNote(s))+' ':''}${L('只用于数值研究。输入波形和解剖的患者配对关系未经核实。两组解的差异不能表示哪组更接近实测值。','Research use only. Pairing of inflow and anatomy has not been established. A difference between solutions cannot establish which is closer to measurement.')}</p>
  <h2>${segTitle(s.seg)} · ${5*begin}% · ${L('速度色阶','Speed scale')} 0–${F(s.max||s.box.view.limit)} m/s</h2>
  <main>${cols.map((name,i)=>`<figure><figcaption>${name}</figcaption>${img(i,begin,'section')}</figure>`).join('')}</main>
  <h2>${L('网格和边界','Mesh and boundaries')}</h2><p>${p.nodes} ${L('个顶点','vertices')} · ${p.tets} ${L('个四面体','tetrahedra')} · ${F(p.volume_mm3)} mm³</p>
  ${table([L('端口','Port'),'R / A / S (mm)',L('外法向','Outward normal'),'mm²'],p.ports.map((q,i)=>[portName(i),q.center.map(a=>F(a,3)).join(' / '),q.normal.map(a=>F(a,4)).join(' / '),F(q.area_mm2,4)]))}
  <p>${L('通用目标均值','Generic target mean')} 2.50 mL/s · ${L('输入采样','Supplied samples')} (mL/s)　${f.q_ml_s.map(q=>F(q,5)).join(', ')}</p>
- ${table([L('数值检查','Numerical QC'),...cols],[ [L('端口最大不平衡','Maximum port imbalance')+' (%)',...arms.map(a=>F(Math.max(...r[a].mass_pct),5))],[L('末周期首尾差','Cycle endpoint difference')+' (%)',...arms.map(a=>F(r[a].periodic_pct,5))],[L('流量复算差','Reintegrated flow error')+' (mL/s)',...arms.map(a=>r[a].port_err_ml_s.toExponential(3))] ])}
+ ${table([L('数值检查','Numerical QC'),...cols],[ [L('端口最大不平衡','Maximum port imbalance')+' (%)',...arms.map(a=>F(Math.max(...r[a].mass_pct.map(Math.abs)),5))],[L('末周期首尾差','Cycle endpoint difference')+' (%)',...arms.map(a=>F(r[a].periodic_pct,5))],[L('流量复算差','Reintegrated flow error')+' (mL/s)',...arms.map(a=>r[a].port_err_ml_s.toExponential(3))] ])}
  <h2>${L('四种瘤颈定义的周期均值','Cycle means for four neck definitions')}</h2>
  ${table([L('截面','Section'),'mm²',L('夹角','Angle')+' (°)','A · mL/s','B · mL/s','A · %','B · %'],cuts.map(k=>[segTitle(k),F(b.topology[k].area_mm2,3),F(avg(r.angles[k]),3),...arms.map(a=>F(r[a][k].mean_in,4)),...arms.map(a=>F(r[a][k].mean_fraction,3))]))}
  <p>${L('A 为通用入口，B 为输入波形。mL/s 列为瘤颈流入量，% 列为瘤颈相对不平衡。投影凸包缺少封闭控制体。','A is generic and B is supplied inflow. Columns show inward neck flow (mL/s) and relative neck imbalance (%). The projected hull lacks a closed control volume.')}</p>

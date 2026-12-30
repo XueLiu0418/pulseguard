@@ -14,7 +14,7 @@ export function modelQuestion(q){
  const cut=has(q,/不校正|未校正|no (projection|correction)|without (projection|correction)/)?'none':has(q,/投影凸包|凸包校正|凸包投影|hull/)?'hull':has(q,/贴壁(校正|投影)|投影到贴壁|attached (projection|correction)|project.*attached/)?'attached':'none';
  const correction=({none:L('未作截面校正','no section projection'),hull:L('凸包校正','hull projection'),attached:L('贴壁校正','attached projection')})[cut];
  const refs=[...(r.transfer?['PG30']:[]),...(family==='oseen'?['PG29']:[]),'PG27','PG28'];
- const time=parsePhase(q),g=/通用|generic/.test(q),m=/移植|测量入口|实测|measured|transfer|mri|sub-0[12]\b/.test(q);
+ const time=parsePhase(q),g=/通用|generic/.test(q),m=/外部|异源|移植|测量入口|实测|measured|transfer|mri|sub-0[12]\b/.test(q);
  let b=g===m?(time==null?null:S.k):g?0:1;
  const trace=q.match(/sub-0([12])\b/)?.[0];
  if(trace&&trace!==r.trace)return {text:L(caseName+' 的仿真只使用 '+r.trace+' 和通用波形。可从测流页导入 '+trace+' 进行预测，目前没有这一组合的仿真误差。',caseName+' was simulated with '+r.trace+' and the generic trace. Import '+trace+' from Flow MRI for a prediction without a matched reference.'),refs:['PG30','PG31'],jump:'image?mri',type:'inlet'};

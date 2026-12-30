@@ -48,7 +48,7 @@ function printable(z){
  const names=[inletTitle(0),inletTitle(1)],per=[0,1].map(i=>df[cases[i]]);
  const table1=tab([L('工况','Condition'),L('入口','Inlet')+' mL/s',L('流入','In')+' mL/s',L('流出','Out')+' mL/s',L('净流比','Residual'),L('射流矢量','Jet vector')+' m/s'],per.map((r,i)=>[names[i],F(r.q[it][0],3),F(r[s].qin[it],3),F(r[s].qout[it],3),F(r[s].fraction[it])+'%','['+r[s].jet[it].map(x=>F(x,3)).join(', ')+']']));
  const table2=tab([L('工况','Condition'),L('进出口最大差','Peak port mismatch'),L('周期首尾差','Endpoint mismatch'),L('平均净流比','Mean residual'),L('最大净流比','Peak residual')],per.map((r,i)=>[names[i],F(Math.max(...r.mass_pct),3)+'%',F(r.periodic_pct,3)+'%',F(r[s].mean_fraction,3)+'%',F(r[s].max_fraction,3)+'%']));
- const fn=L('通用','Generic'),sn=L('移植','Transfer');
+ const fn=L('通用','Generic'),sn=L('外部 MRI','Donor MRI');
  const table3=tab([L('相位','Phase'),L('时间','Time')+' ms',fn+' Q₊',sn+' Q₊',fn+' R %',sn+' R %',L('夹角','Angle')+' °'],
   ang.map((v,i)=>[i*5+'%',F(i*44.8,1),...per.map(r=>F(r[s].qin[i],4)),...per.map(r=>F(r[s].fraction[i],3)),F(v,3)]),it);
  const flags=[];
@@ -80,7 +80,7 @@ function printable(z){
  <p>${L('Q₊ 为正向流入量，单位 mL/s。R 为流入与流出之差的绝对值除以流入量。夹角由两组三维流入加权速度计算。','Q₊ denotes inward flow in mL/s. R equals the absolute difference of inward and outward flow divided by inward flow. Angles compare the 3D inflow-weighted velocity vectors.')}</p>
  ${table3}
  ${h(L('建模与复核范围','Model and scope'))}
- <p>${L(''+pretty(run.tets)+' 个直边四面体，刚性壁，无滑移。流体密度 1,060 kg/m³，动力黏度 3.5 mPa·s。'+run.outlets+' 个出口均为零表压。通用波形取自 AneuG-Flow，移植波形根据右侧 M1 的 12 相测流生成，侧别可能不同。',''+pretty(run.tets)+' straight tetrahedra with rigid no-slip walls. Newtonian density 1,060 kg/m³ and dynamic viscosity 3.5 mPa·s. All '+run.outlets+' outlets have zero gauge pressure. AneuG-Flow supplies the generic trace. Right M1 flow uses 12 phases. The transfer may be contralateral.')}</p>
+ <p>${L(''+pretty(run.tets)+' 个直边四面体，刚性壁，无滑移。流体密度 1,060 kg/m³，动力黏度 3.5 mPa·s。'+run.outlets+' 个出口均为零表压。通用波形取自 AneuG-Flow，外部波形根据右侧 M1 的 12 相测流生成，侧别可能不同。',''+pretty(run.tets)+' straight tetrahedra with rigid no-slip walls. Newtonian density 1,060 kg/m³ and dynamic viscosity 3.5 mPa·s. All '+run.outlets+' outlets have zero gauge pressure. AneuG-Flow supplies the generic trace. Right M1 flow uses 12 phases. The transfer may be contralateral.')}</p>
  <p>${L('须核对分割、切面、出口设置、流向与配对情况。不可用于诊断或治疗。','Check labels, section position, outlet assumptions, flow direction and pairing. No diagnostic or therapeutic use.')}</p>
  <div class="footpg"><span>OpenNeuro <a href="https://doi.org/10.18112/openneuro.ds005096.v1.0.3">ds005096</a> · <a href="https://doi.org/10.18112/openneuro.ds006212.v1.0.3">ds006212</a>　/　<a href="https://huggingface.co/datasets/whding123/AneuG-Flow">Ding et al. · AneuG-Flow</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> ${L('缩放与拟合','scaled and fitted')}</span>
  <br>${L('网格','Mesh')} SHA-256 <code>${df.mesh_sha256}</code><br>UTC ${at}　·　${L('指标 JSON','Metrics JSON')} SHA-256<br><code>${hash}</code></div></article>`

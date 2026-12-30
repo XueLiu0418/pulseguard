@@ -64,10 +64,10 @@ export function canvas(el,ratio=2){
 }
 export function cardTitle(k,s,tip=''){return `<div class="blocktitle"><div>${k?I(k,19):''}<h2>${s}</h2></div>${tip}</div>`}
 export const segTitle=k=>({distance:L('贴壁界面','Wall-attached'),hull:L('投影凸包','Projected hull'),extended:L('完整平面','Full plane'),binary:L('二值标签','Binary labels')})[k];
-export const inletTitle=k=>Number(k)===0?L('通用入口','Generic'):L('移植 MRI','Transferred MRI');
+export const inletTitle=k=>Number(k)===0?L('通用入口','Generic'):L('外部 MRI','Donor MRI');
 export const cases=['general','measured'];
 export const active=()=>runs.find(r=>r.code===S.run)||runs.at(-1);
 export const runLabel=()=>{const a=active();return 'P'+a.order+'/P1 · '+L('第 '+a.cycles+' 周期','Cycle '+a.cycles)+' · Δt '+F(896/a.steps,1)+' ms'};
 export const title=(sup,h,sub='',side='')=>`<div class="heading"><div><div class="over">${sup}</div><h1>${h}</h1>${sub?`<p>${sub}</p>`:''}</div>${side?`<div class="headtools">${side}</div>`:''}</div>`;
-export const nameOf=k=>L(...({tour:['研究导览','Study walkthrough'],flow:['血流分析','Flow lab'],image:['影像复核','Images'],mesh:['构网与求解','Mesh & solve'],fold:['点云预测','Point model'],aneug:['跨几何泛化','Across geometries'],predict:['理想分叉','Idealized PG-01'],cohort:['队列研究','Cohort'],cmha:['外部几何队列','External geometry'],ptv:['粒子测速','Particle velocimetry'],bench:['台架验证','Bench test'],paired:['在体对照','In vivo'],results:['研究结果','Results'],rules:['知识库','Evidence'],config:['病例配置','Case setup']})[k]);
+export const nameOf=k=>L(...({workspace:['运行环境','Workspace'],tour:['研究导览','Study walkthrough'],flow:['血流分析','Flow lab'],image:['影像复核','Images'],mesh:['构网与求解','Mesh & solve'],fold:['点云预测','Point model'],aneug:['跨几何泛化','Across geometries'],predict:['理想分叉','Idealized PG-01'],cohort:['队列研究','Cohort'],cmha:['外部几何队列','External geometry'],ptv:['粒子测速','Particle velocimetry'],bench:['台架验证','Bench test'],paired:['在体对照','In vivo'],results:['研究结果','Results'],rules:['知识库','Evidence'],config:['病例配置','Case setup']})[k]);
 

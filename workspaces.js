@@ -8,6 +8,7 @@ export function toolsButton(){
 }
 export const entries=()=>[
  [L('开始研究','Get started'),[
+  ['workspace','monitor','在线与本机功能、完整离线版和文件检查','Local features, offline package and file checks'],
   ['tour','route','从一个病例开始，逐步查看研究流程','Step through a complete worked case'],
   ['flow','waves','旋转血管，对比射流方向与速度','Compare jets and velocity in 3D'],
   ['image','scan-line','TOF、NIfTI 标注与 MRI 入口测流','TOF, NIfTI masks and MRI flow'],
@@ -37,20 +38,20 @@ function tools(){
  modal(label(),`<div id="ws-menu">
  <div class="ws-search">${I('search',17)}<input type="search" id="ws-filter" maxlength="60" autocomplete="off" aria-label="${L('筛选工具','Filter tools')}" placeholder="${L('查找工具或输入 MRI、点云、COMSOL…','Filter by name, MRI, point cloud, COMSOL…')}"></div>
  <div class="ws-groups">${r.map(([title,tools])=>`<section><h3>${title}</h3>${tools.map(([route,icon,zh,en,other])=>{
-   const name=other||nameOf(route),extra=({mesh:'COMSOL remesh 切面 有限元 仿真',fold:'COMSOL points point cloud 入口',predict:'COMSOL points point cloud PG-01 点云',rules:'RAG 文献 references',config:'Qwen parameters NLP',image:'MRI labels 标注 影像 复核',ptv:'PTV',cmha:'CMHA',paired:'PGPAIR MRI'})[route]||'';
+   const name=other||nameOf(route),extra=({workspace:'计算环境 部署 安装 自检 COMSOL offline status computer download desktop',mesh:'COMSOL remesh 切面 有限元 仿真',fold:'COMSOL points point cloud 入口',predict:'COMSOL points point cloud PG-01 点云',rules:'RAG 文献 references',config:'Qwen parameters NLP',image:'MRI labels 标注 影像 复核',ptv:'PTV',cmha:'CMHA',paired:'PGPAIR MRI'})[route]||'';
    return `<a href="#${route}" data-query="${ea([name,zh,en,route,extra].join(' ').toLowerCase())}" ${route===S.page?'aria-current="page"':''}>${I(icon,18)}<span><b>${name}</b><small>${L(zh,en)}</small></span>${I('chevron-right',15)}</a>`
   }).join('')}</section>`).join('')}</div>
  <p id="ws-empty" class="fine" hidden>${L('未找到相符的工具。换个词试试。','No tool matches this filter.')}</p>
- <div class="ws-foot"><span>${I(ready()?'cpu':'monitor',17)} ${native()?L('本机服务','Local edition'):linked()?L('本机已连接','Computer connected'):L('浏览器内运行','Runs in this browser')}</span>${btn('ws-connect',ready()?L('计算环境','Compute status'):L('连接本机','Connect locally'),'laptop-minimal','tiny')}</div>
+ <div class="ws-foot"><a href="#workspace" class="suite-a">${L('运行环境与离线版','Workspace & offline')}</a><span>${I(ready()?'cpu':'monitor',17)} ${native()?L('本机服务','Local edition'):linked()?L('本机已连接','Computer connected'):L('浏览器内运行','Runs in this browser')}</span>${btn('ws-connect',ready()?L('计算环境','Compute status'):L('连接本机','Connect locally'),'laptop-minimal','tiny')}</div>
  </div>`,true);
  const input=$('#ws-filter'),box=$('#ws-menu');
  input.oninput=()=>{
   const terms=input.value.trim().toLowerCase().split(/\s+/);
-  for(const a of $$('a',box))a.hidden=!terms.every(t=>a.dataset.query.includes(t));
+  for(const a of $$('a[data-query]',box))a.hidden=!terms.every(t=>a.dataset.query.includes(t));
   for(const g of $$('section',box))g.hidden=!g.querySelector('a:not([hidden])');
-  $('#ws-empty').hidden=!!box.querySelector('a:not([hidden])')
+  $('#ws-empty').hidden=!!box.querySelector('a[data-query]:not([hidden])')
  };
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();box.querySelector('a:not([hidden])')?.click()}};
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();box.querySelector('a[data-query]:not([hidden])')?.click()}};
  for(const a of $$('a',box))a.onclick=()=>$('#dialog').close();
  if(matchMedia('(min-width:760px)').matches)input.focus()
 }
@@ -104,7 +105,7 @@ export function initWorkspaces(api){
   const showing=!!$('#dialog[open] #ws-connect');
   if(['connected','closed','timeout'].includes(mode)){
    const el=$('#pg-tools');if(el)el.outerHTML=toolsButton();
-   if(['fold','mesh','predict'].includes(S.page)&&!S.loading){
+   if(['fold','mesh','predict','workspace'].includes(S.page)&&!S.loading){
     S.backFromStation=true;
     try{await api.render()}finally{delete S.backFromStation}
    }

@@ -78,7 +78,7 @@ export function scope(text){
  const narrow=exactPhase(q)||/相位|角|方向|流速|流量|速度|射流|峰值|净流比|残差|angle|jet|velocity|residual|phase/.test(q);
  const targets=[['distance',/贴壁|attached|distance/],['hull',/投影|凸包|hull/],['extended',/完整平面|延长平面|full plane|extended/]].filter(x=>x[1].test(q));
  if(narrow&&targets.length===1)seg=targets[0][0];
- const generic=/通用|generic/.test(q),trans=/移植|测量入口|measured|transfer|mri/.test(q);
+ const generic=/通用|generic/.test(q),trans=/外部|异源|移植|测量入口|measured|transfer|mri/.test(q);
  if(narrow&&generic!==trans)k=generic?0:1;
  return {seg,k}
 }
@@ -92,7 +92,7 @@ export function answer(q,suggestion=''){
  }else if(sr){({type,refs,zh,en,jump}=sr)
  }else if(isPeriod(ask)){
    type='inlet';refs=['PG31','PG07'];jump='image?mri';
-   zh='21 份测流的时间元数据相同，896 ms 只作统一模型周期，不能据此认定受试者的 RR 间期。本例移植了 '+active().trace+' 的影像测流波形。';
+   zh='21 份测流的时间元数据相同，896 ms 只作统一模型周期，不能据此认定受试者的 RR 间期。本例采用了 '+active().trace+' 的影像测流波形。';
    en='Identical public sidecars prevent checking individual RR intervals. The model uses a common 896-ms cycle. The transferred MRI trace here is '+active().trace+'.'
  }else if(asksOperator(ask)&&!/参考文献|论文|文献|paper|citation|literature/.test(ask)){
    if(!D.opquery?.[active().id])return {q:im.slice(0,400),run:active().code,type:'fold',refs:[],jump:'fold',text:L('算子对照尚未载入，请重新加载后查询。','Operator results are unavailable. Reload before querying.')};
@@ -158,7 +158,7 @@ export function answer(q,suggestion=''){
    }
  }else if(/入口|准确|更好|波形|mri|measured|accuracy|inlet|better|waveform/.test(ask)){
    type='inlet';refs=['PG01','PG02','PG07'];jump='image';
-   refs.push('PG31');zh='移植入口来自 ds006212 的 '+active().trace+'，896 ms 为统一建模周期，几何来自 ds005096 的另一位受试者。两工况的流量均值和曲线形状都发生变化，不能用夹角差证明准确性提高。';
+   refs.push('PG31');zh='外部入口来自 ds006212 的 '+active().trace+'，896 ms 为统一建模周期，几何来自 ds005096 的另一位受试者。两工况的流量均值和曲线形状都发生变化，不能用夹角差证明准确性提高。';
    en='Transferred inflow uses ds006212 '+active().trace+' with a shared model period of 896 ms. A different ds005096 participant supplied anatomy. Mean and shape both change, so an angle difference cannot demonstrate a gain in accuracy.'
  }else{
    const cue={peak:'peak angle',phase:'phase',quality:'quality',sections:'compare sections',inlet:'inlet',cohort:'cohort',model:'point model',setup:'case setup',image:'mask',bench:'phantom'}[suggestion];
@@ -206,7 +206,7 @@ export function agentPanel(){
   <div class="spread"><h3>${segTitle(S.seg)} · <span id="nowphase">${S.t*5}%</span></h3><small>${inletTitle(S.k)}</small></div>
   <div class="stats">${stat(L('两工况射流夹角','Jet angle difference'),`<span id="nowangle">${F(phases()[S.t],3)}</span>`,'°')}${stat(L('当前截面净流比','Section residual'),`<span id="nowfrac">${F(q.fraction[S.t])}</span>`,'%')}</div>
   <div class="callout warn">${I('circle-alert',16)}<b>${L('需要复核','Review needed')}</b> · ${short?L('截面未单独封闭瘤囊。','The patch does not isolate the sac.'):q.max_fraction>5?L('截面净流比最大为 ','Peak residual is ')+F(q.max_fraction)+'%'+L('，高于 5% 复核线。',', above 5%.'):L('入口与血管来自不同受试者。','Anatomy and inlet are unpaired.')} ${periodicReview(dataset())}</div>
- </div><div class="agent-intro"><p>${L('可逐时相查看射流，也可以查阅计算依据。当前读取本机 COMSOL 已完成的仿真。','Inspect the jet at any phase or check the evidence. This study uses completed local COMSOL simulations.')}</p></div>
+ </div><div class="agent-intro"><p>${L('可逐时相查看射流，也可以查阅计算依据。当前展示预先计算的 COMSOL 结果。','Inspect the jet at any phase or check the evidence. This view uses precomputed COMSOL results.')}</p></div>
  <div class="agent-actions">${suggest('crosshair','定位最大射流夹角','Find the peak angle')}${suggest('slice','比较三种瘤颈截面','Compare all three sections')}${suggest('list-checks','为什么还需要复核？','Why is review needed?')}${suggest('scan-line','查看同一患者的 MRI 验证','Check same-patient MRI validation')}</div>`;
  host.innerHTML=`<div class="agent-header"><div class="row"><span class="emblem">${I('message-circle',19)}</span><h2>PulseGuard Agent</h2></div>${msgs.length?icons('clear','list-restart',L('清空会话','Clear conversation')):btn('goto-config',L('病例配置','Case setup'),'file-text','text')}</div>
  ${msgs.length?`<div class="chatlog" role="log">${msgs.map(m=>`<div class="msg user">${ea(m.q)}</div><div class="msg"><div class="receipt">${I('check-check',15)}${m.via?'Qwen / ':''}${receipt(m)}</div><p>${ea(m.text)}</p><div class="row">${sourceButtons(m.refs)}${m.refs.includes('PG35')&&m.refs.includes('PG49')?btn('goresult',L('新几何','New anatomy'),'arrow-right','tiny','data-v="mesh"'):''}${m.jump?btn('goresult',L('打开','Open'),'arrow-right','tiny','data-v="'+ea(m.jump)+'"'):''}</div><div class="fine gap-sm">${subject(m)}${m.via?' · '+L('模型建议','Model route')+' '+ea(m.via):''}</div></div>`).join('')}</div>`:intro}
