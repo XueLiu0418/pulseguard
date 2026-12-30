@@ -1,0 +1,29 @@
+# Additional solver-duration and archive checks
+
+This is an exploratory analysis specified after opening the sac MRI observations.
+It cannot alter the four-beat primary analysis, masks, exclusions, flow definitions,
+angles or evaluation code. It is neither a third case nor another validation cohort.
+The last-cycle change exceeded 1% for two ICA quadratic arms, and the ICA M vs G
+ordering differed from the linear result. Test both cases, including the basilar
+case as a comparison, without selecting the best cycle.
+
+Rerun the two original P2/P1, original-grid, normal-plug G, S, M computations
+from rest over eight cycles. Change only stop time, expected output size and
+indices for saving the final two cycles. Compare cycles seven and eight versus
+three and four using the original center-velocity relative L2 change, and cycle
+eight versus four using the same denominator convention (latest cycle).
+For each arm use the original common mask, unshifted phases, center samples and
+same MRI target. Report vector RMSE and the original mean directional error,
+M minus G and M minus S and reference-space tie radii. Report any ordering
+changes and maximum port residual. Give all paired values, no significance tests.
+Do not declare periodic convergence from a single threshold or an improved fit.
+
+As a separate storage check, replay the ICA four-beat rim-taper job whose original
+binary was replaced by verified solver tables. Reuse the byte-identical Java input
+and compare every retained array with the original four-beat output. Archive
+the replica under a separate name even when numerical values match. Do not count
+the replica as another independent prediction or silently replace the original.
+
+distal_access=false describes use of MRI velocity in the solver only. The analyst
+has seen the reference measurements. SHA-256 hashes are local integrity records,
+not third-party time stamps or a preregistration. Record interruptions if any.

@@ -1,0 +1,147 @@
+"""Exact velocity error ties and angular lower bounds. Secondary comparison only.
+The program takes frozen arrays after the primary analysis, never raw MRI MAT files.
+"""
+from pathlib import Path
+import csv,json,sys,hashlib,numpy as np
+D=Path(__file__).resolve().parent
+P=D/'paired';A=P/'analysis'
+KEYS=['unrestricted','phase_uniform','constant']
+EPS=64*np.finfo(np.float64).eps
+def sha(f):
+    with f.open('rb') as h:return hashlib.file_digest(h,'sha256').hexdigest()
+def read(f):return json.loads(f.read_bytes())
+def inner(u,v):return float(np.mean(np.sum(u*v,axis=-1)))
+def length(u):return inner(u,u)**.5
+def parts(u):
+    return [u,u.mean(axis=1,keepdims=True),u.mean(axis=(0,1),keepdims=True)]
+def margin(u,v,r,theta=None,test=True):
+    """Inputs are velocity vectors in mm/s. theta is a signed difference in degrees."""
+    u,v,r=[np.asarray(x,dtype=np.float64) for x in (u,v,r)]
+    assert r.shape==u.shape==v.shape and r.ndim==3 and r.shape[-1]==3 and min(r.shape)>0
+    assert all(np.isfinite(x).all()for x in (u,v,r))
+    diff=u-v
+    direct=inner(diff,(u-r)+(v-r))
+    x,y=inner(u-r,u-r),inner(v-r,v-r)
+    tol=EPS*max(1,x,y)
+    assert abs(direct-(x-y))<8*tol
+    tie=abs(direct)<=tol
+    out=dict(squared_difference_mm2_s2=direct,field_distance_mm_s=length(diff),ref_rms_mm_s=length(r),numerical_tie=tie)
+    last=0.
+    for tag,z in zip(KEYS,parts(diff)):
+        b=length(z);norm=max(1.,out['field_distance_mm_s'])
+        assert abs(inner(diff,z)-b*b)<EPS*norm*norm*4
+        rho=0. if tie else (abs(direct)/(2*b) if b>EPS*norm else None)
+        out[tag+'_distance_mm_s']=b
+        out[tag+'_tie_mm_s']=rho
+        t=float('inf')if rho is None else rho
+        assert t+max(1.,t)*EPS>=last
+        last=t
+        if test and rho is not None and not tie:
+            e=(direct/(2*b*b))*z
+            assert np.isclose(length(e),rho,rtol=1e-11,atol=1e-11)
+            # Form the perturbed pairs independently before taking the two RMS norms.
+            for k in (.9,1.,1.1):
+                rr=r+k*e
+                m=inner(u-rr,u-rr);n=inner(v-rr,v-rr)
+                delta=m-n
+                target=direct*(1.-k)
+                bound=EPS*8*max(1,m,n,x,y)
+                assert abs(target-delta)<=bound,(delta,target,bound)
+                if abs(target)>bound:assert delta*target>0
+    out['unrestricted_tie_pct']=100*out['unrestricted_tie_mm_s']/length(r) if length(r)>0 and out['unrestricted_tie_mm_s']is not None else None
+    out['mean_axis_rotation_lower_deg']=None if theta is None else abs(float(theta))/2
+    return out
+def arrays(run,obs,m,support):
+    level=obs['level']
+    mask=level>(1 if support=='inset' else 0)
+    if support=='core':mask&=obs['eroded']
+    if support in ('full_box','full_center'):mask&=obs['interior']
+    if support=='nonzero':mask&=(obs['ref']!=0).any(axis=-1).all(axis=0)
+    ending='_box' if support in ('full_box','box') else '_previous' if support=='previous' else ''
+    assert support in ['box','center','core','full_center','full_box','inset','nonzero','previous']
+    assert int(mask.sum())>0
+    return 1000*obs['ref'][:,mask],lambda arm:1000*m[arm+ending][:,mask]
+def calc(compact):
+    log=read(P/'margin.lock.json')
+    for name,h in log['files'].items():assert sha(D/name)==h
+    lock=read(P/'predictions.lock.json')
+    lineage=read(P/'reference.opened.json')
+    assert log['utc']<lock['utc']<=lineage['utc']
+    assert sha(P/'predictions.lock.json')==lineage['prediction_lock_sha256']
+    assert read(A/'verification.json')['agreement']=='passed'
+    def records(key):
+        with (A/(key+'.csv')).open('r',encoding='utf-8-sig',newline='')as f:return list(csv.DictReader(f))
+    primary={(r['subject'],r['run'],r['support'],r['arm']):r for r in records('paired_scores')}
+    source=records('contrasts')
+    out=[];last=None
+    for row in source:
+        s,k,name=row['subject'],row['run'],row['support']
+        if (s,k)!=last:
+            f=P/s/('job_'+k)/('samples_predicted.npz' if compact else 'predictions.npz')
+            if not compact:assert sha(f)==lock['files'][f.relative_to(D).as_posix()]
+            with np.load(f,allow_pickle=False)as j:m={a:j[a]for a in j.files if not a.endswith(('_points','_flow'))}
+            with np.load(A/(s+'_observations.npz'),allow_pickle=False)as data:obs=dict(data)
+            last=s,k
+        a,b=row['contrast'].split('_minus_')
+        r,vec=arrays(k,obs,m,name)
+        u=vec(a);v=vec(b)
+        for side,x in ((a,u),(b,v)):
+            score=primary[(s,k,name,side)]
+            assert int(score['n_sac'])==r.shape[1]and int(score['n_frames'])==r.shape[0]
+            assert abs(length(x-r)-float(score['rmse_mm_s']))<5.e-8
+        d=margin(u,v,r,row['mean_angle_deg'] or None)
+        assert abs(d['field_distance_mm_s']-float(row['rms_field_distance_mm_s']))<5.e-8
+        assert abs(length(u-r)-length(v-r)-float(row['rmse_mm_s']))<5.e-8
+        out.append(dict(subject=s,run=k,support=name,contrast=row['contrast'],n_frames=r.shape[0],n_sac=r.shape[1],**d))
+    assert len({(r['subject'],r['run'])for r in out})==14 and len(out)==len(source)
+    return out
+def synthetic():
+    rng=np.random.default_rng(20261228)
+    n=0
+    for phases,points in [(1,1),(1,36),(13,604),(20,100)]:
+        for k in range(16):
+            u,v,r=rng.normal(size=(3,phases,points,3))*100.
+            row=margin(u,v,r,2.0)
+            assert row['mean_axis_rotation_lower_deg']==1
+            assert 0<row['unrestricted_tie_mm_s']<=row['constant_tie_mm_s']*(1.+1e-12)
+            assert margin(u,v,(u+v)/2)['numerical_tie']
+            assert margin(u,u,r)['constant_tie_mm_s']==0
+            n+=1
+    x=np.zeros((2,2,3));x[:,:,0]=[[1,-1],[-1,1]]
+    row=margin(x,0*x,0*x)
+    assert row['phase_uniform_tie_mm_s'] is None and row['unrestricted_tie_mm_s']==.5 and row['unrestricted_tie_pct'] is None
+    x[:,:,0]=[[1,1],[-1,-1]]
+    row=margin(x,0*x,0*x)
+    assert row['constant_tie_mm_s']is None and row['phase_uniform_tie_mm_s']==.5
+    x[:]=0;x[:,:,0]=6.
+    row=margin(x,0*x,x/6)
+    assert all(abs(row[k+'_tie_mm_s']-2)<1e-12 for k in KEYS)
+    print('Analytic checks passed',n,'random arrays plus 3 constructed examples')
+def main():
+    synthetic()
+    if '--examples'in sys.argv:return
+    assert (P/'reference.opened.json').is_file() and (A/'verification.json').is_file()
+    rebuild='--export' in sys.argv
+    target=A/'margin.csv'
+    rows=calc(not rebuild)
+    if rebuild:
+        with target.open('x',encoding='utf-8',newline='') as f:
+            w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+    with target.open(encoding='utf8',newline='')as f:
+        evidence=list(csv.DictReader(f))
+    assert len(evidence)==len(rows);n=0;err=0.
+    for a,b in zip(evidence,rows):
+        assert set(a)==set(b)
+        for k,x in b.items():
+            if x is None:assert a[k]==''
+            elif isinstance(x,(bool,str)):assert a[k]==str(x)
+            else:
+                y=float(a[k]);n+=1
+                assert np.isclose(x,y,atol=1e-9,rtol=1e-10)
+                err=max(abs(x-y),err)
+    print('Margin',len(rows),'contrasts',n,'numeric cells',err,'maximum discrepancy',sha(target))
+    for r in rows:
+        if r['run']=='standard'and r['support']=='center':
+            print(r['subject'],r['contrast'],*[r[k+'_tie_mm_s']for k in KEYS],r['unrestricted_tie_pct'],r['mean_axis_rotation_lower_deg'])
+if __name__=='__main__':main()
+

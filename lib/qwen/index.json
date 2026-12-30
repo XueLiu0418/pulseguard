@@ -1,0 +1,114 @@
+{
+  "name": "qwen2.5-0.5b-instruct-q4_0.gguf",
+  "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_0.gguf",
+  "license": "Apache-2.0",
+  "sha256": "7671c0c304e6ce5a7fc577bcb12aba01e2c155cc2efd29b2213c95b18edaf6ed",
+  "bytes": 428730208,
+  "parts": [
+    {
+      "file": "chunk-00.bin",
+      "sha256": "603b85415ded39add333623b1f3d195b5c6030500c5e029843a169ea120ef759",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-01.bin",
+      "sha256": "2fb622c44a66fd7cd29eca47e66171f23a54e24f569baa4c7b67170dce8f902a",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-02.bin",
+      "sha256": "a0cc9f75988f30902885fa94315ca48fc5dcb8dbd96e513b8150c0156d67acd5",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-03.bin",
+      "sha256": "fe8a95e12588b9bed3560bf655d1f9e86b3b3db3e5339752ef691a67b2b643d2",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-04.bin",
+      "sha256": "6f63eec221270f0238650fa8f1b6fece1e84eccb7a39b25be7f4af92ac027c0c",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-05.bin",
+      "sha256": "511b162e5e32c708e2dcf86d3b68f4c4fb0916633a19c4fcb1161ec9891e336f",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-06.bin",
+      "sha256": "fbd67259288ff120df9d57d6d0f15fb7909059e934791401cc01e47ab85084d3",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-07.bin",
+      "sha256": "e96ec72b527dd3b6b8ab737021530705d5a008589378224ef645d15415feb6ef",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-08.bin",
+      "sha256": "7e2d3ecf7ef52e703d9d84bf65f56d5cc6ed8998d9355c3cdb21b754e6f12671",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-09.bin",
+      "sha256": "cf9806d3ffc7c488e3217ade7250723832bf3aaef019464c4982685b9b95c837",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-10.bin",
+      "sha256": "a5b6ef6b5506ff63eb01ec10edcc601fcbd8b012a76e0a514c61923a012f2da0",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-11.bin",
+      "sha256": "7bc01d645f9ce2fb8d7620a558c5542b2fb349fce69bf88dceb4b5aa8226c538",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-12.bin",
+      "sha256": "b8d4e41768435a0b3e62677195a40b02ac359c2f8946f82ff6eac3cc6c3c6d5b",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-13.bin",
+      "sha256": "6f60c24eadc81b4b6a625b9030621689d525640fa61251364e89394db3e393e8",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-14.bin",
+      "sha256": "06c95376d129f0dcad7b1614f69918b8af2880172fa15d7d10c06061f189f087",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-15.bin",
+      "sha256": "b84e05040193444f1760d800dca51dde241455f6a6582f8d271e3f4c821931ea",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-16.bin",
+      "sha256": "6e40084f19d182aa56ee113ac71a1813bf07a71cc8b84acc53521f134614dbcd",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-17.bin",
+      "sha256": "f4bf5016693cd05097e281161a0049d60aa833044d5c2c40acaa25947d1ba27c",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-18.bin",
+      "sha256": "83601ec4bc2dea3b0a49d0983f507a9097eb03c742d4b1f83e27413efe95d24e",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-19.bin",
+      "sha256": "99b4cd0345b1753381ae4976fbb3aa0190c6cb5ba458f931e05f72b82d158fcf",
+      "bytes": 20971520
+    },
+    {
+      "file": "chunk-20.bin",
+      "sha256": "092cb7908522f8995f112edaa4c8ec7b857c4c70ef7d5ae7e45130ccef83c3a2",
+      "bytes": 9299808
+    }
+  ]
+}

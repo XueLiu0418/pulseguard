@@ -1,0 +1,80 @@
+{
+  "source": "https://brain-development.org/ixi-dataset/",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "file": "IXI002-Guys-0828-MRA.nii.gz",
+  "bytes": 14750716,
+  "sha256": "4ce93ed5bcc22b4f2d122fe4d0b8c02f0f42c2b57fd832fe6652894f10b0e2f5",
+  "site": "Guy’s Hospital, Philips 1.5 T",
+  "type": "3D MRA, healthy volunteer cohort",
+  "shape": [
+    512,
+    512,
+    100
+  ],
+  "spacing_mm": [
+    0.46875,
+    0.46875,
+    0.8
+  ],
+  "native_axcodes": "LAS",
+  "display": "Closest RAS, anterior up, image left corresponds to subject left, native obliquity retained",
+  "affine_ras": [
+    [
+      0.46868276596069336,
+      -7.316402843571268e-06,
+      0.013548266142606735,
+      -119.42297220230103
+    ],
+    [
+      -0.000978402909822762,
+      0.4651227295398712,
+      0.09931645542383194,
+      -111.87483774882276
+    ],
+    [
+      -0.007877918891608715,
+      -0.05820147320628166,
+      0.7936953902244568,
+      4.882633832283318
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "finite_voxels": 26214400,
+  "intensity_p0_p50_p99_p999_p100": [
+    0.0,
+    3.0,
+    70.0,
+    130.0,
+    537.0
+  ],
+  "mip_roi_half_open_RAS": [
+    [
+      86,
+      426
+    ],
+    [
+      140,
+      396
+    ],
+    [
+      28,
+      68
+    ]
+  ],
+  "slab_thickness_mm": 32.0,
+  "display_window": [
+    67,
+    226
+  ],
+  "candidate_min_intensity": 100,
+  "min_26_connected_size": 100,
+  "candidate_components": 11,
+  "candidate_voxels": 18038,
+  "candidate_xyz_space": "NIfTI RAS, mm",
+  "use": "Geometry and image QC only. No individual clinical finding, inlet waveform or measured velocity field."
+}

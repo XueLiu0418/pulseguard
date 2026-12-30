@@ -1,0 +1,18 @@
+# Reference perturbations and the ordering of prediction errors
+
+This additional analysis was specified locally on 28 December 2026 UTC during the first quadratic calculation, after eight solver jobs. Distal observations had not been evaluated. It leaves the primary endpoints, prediction arrays, acquisition times, anatomy, support and study decisions unchanged. The file and the analysis source have a separate local SHA-256 record. This is a secondary geometric diagnostic. The record does not imply prospective registration or an independent timestamp.
+
+For each contrast in the two human spatial holdouts, report the smallest root-mean-square (RMS) change to the observed sac velocity vectors that would make the two RMS prediction errors equal. Report the fixed-grid, all-phase, cell-centre result for the primary discretisation for M versus G and M versus S in each case. Retain S versus G, all support variants, all additional discretisations and inlet checks in the downloadable table. Preserve the common angular frame set. Do not pool frames, locations, or patients as independent replicates.
+
+Use the arithmetic mean of vector dot products over phase and sac voxel as the inner product. Let u and v be the two fixed predictions, r the measured field and d = u − v. Let D = ||u − r||² − ||v − r||², with both norms induced by the mean dot product. Replacing r by r + e changes D to D − 2〈d,e〉. For a linear space of allowable changes with orthogonal projection P, Cauchy–Schwarz gives an exact minimum ||e|| of |D|/(2||Pd||). At a positive denominator the choice e = D Pd/(2||Pd||²) attains equality. Use three spaces in order of increasing restriction.
+
+1. All vector fields on the analysis support (P is the identity).
+2. A spatially uniform three-vector within each phase (average d over the sac for each phase).
+3. One spatially and temporally constant three-vector (average d over the sac and over phases).
+
+All calculations use mm/s. Also express the unrestricted threshold as a percentage of the measured RMS vector magnitude. An existing tie gives zero. If the projected difference is numerically zero but the scores differ, no finite change in that subspace can tie them. Represent this by a blank cell. For numerical round-off treat a projection as zero up to 64 double-precision epsilons times the larger of 1 mm/s and the full difference norm. Use the same factor relative to the larger of 1 (mm/s)² and the two squared errors to identify a numerical tie. Record the squared-error contrast without rounding.
+
+For angle, the absolute difference of mean angular errors divided by two is a lower bound on the mean reference-axis rotation required to reach a tie. This follows from the triangle inequality on the sphere separately for both predictions. Keep the existing common valid phases and model axes fixed. This is not necessarily attainable and is not a velocity threshold.
+
+Recompute scores at the attaining perturbation and at 90% and 110% of its magnitude. Confirm the direction change numerically, excluding numerical ties within tolerance. Verify the nesting of all three thresholds. The reported thresholds are distances in measurement space. The velocity changes need not be physiologically feasible, divergence free or typical of a particular scanner. They imply neither probabilities nor clinical benefit. Never apply changes to a fitted model, input or primary score.
+

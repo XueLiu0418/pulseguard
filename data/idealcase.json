@@ -1,0 +1,16 @@
+{
+  "original": {
+    "sha256": "9cfd1f8a2540e4eac3ce76069053673947940b99d8699a756c0321033a26a720",
+    "nodes": 3363,
+    "points": 956,
+    "model": "f7527429bfa79aed3983b5e6e8830194fb2e83eafc46c4f3f984736e38fa138f",
+    "markup": "original"
+  },
+  "roi20": {
+    "sha256": "03036deacea1d5bd75fa299778da09aeca5a3680d66e85204fe4a72cb8fa2296",
+    "nodes": 3364,
+    "points": 918,
+    "model": "3846085e3e8d881ad5642dcab8e4364cb04fbac21432445f2d587f42f7b0a839",
+    "markup": "roi20"
+  }
+}

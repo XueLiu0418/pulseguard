@@ -1,0 +1,103 @@
+"""PulseGuard PGPAIR/1. Offline conversion for de-identified 4D Flow MRI + CFD.
+Python 3.10+, NumPy only. No network operations. Only numeric study fields are used.
+Use --template for a local unpack of a downloaded .pgpair file.
+"""
+import json,base64,hashlib,argparse,zipfile
+from pathlib import Path
+import numpy as np
+ARMS=('generic','scaled','measured')
+METER=('proximal','distal')
+def check(ok,reason):
+    if not ok:raise ValueError(reason)
+def array(a,dtype='<f8'):
+    x=np.ascontiguousarray(a,dtype=dtype)
+    check(np.isfinite(x).all(),'nonfinite data')
+    return base64.b64encode(x.tobytes()).decode('ascii')
+def decode(b,shape,dtype='<f8'):
+    return np.frombuffer(base64.b64decode(b,validate=True),dtype=dtype).reshape(shape)
+def unpack(x):
+    check(x['format']=='PGPAIR/1','format')
+    g,m=x['mri'],x['solver'];n=g['n'];t=g['t']
+    check(g['grid']==m['grid'] and g['case']==m['case'] and g['t']==m['t'] and g['unit']==m['unit']=='m/s' and g['length']=='mm','source alignment')
+    mesh=g['meshes'][m['mesh']]
+    d={k:np.asarray(g[k]) for k in ['ids','inlet_ids','xyz','inlet_xyz','counts','normal','level','spacing','eroded','interior','period','plane_flows','sac_candidates','neck_candidates']}
+    d['ref']=decode(g['ref'],(t,n,3));d['vertices']=decode(mesh['x'],(-1,3),'<f4')
+    d['faces']=decode(mesh['f'],(-1,3),'<u2');d['tags']=decode(mesh['tags'],(-1,),'u1')
+    d['surface_region']=decode(mesh['sac'],(-1,),'u1');d['solver_period']=m['period']
+    check(tuple(m['arms']) in [ARMS,METER],'arm names')
+    for k in m['arms']:
+        for suff in ('','_box','_previous'):
+            if k+suff in m['fields']:d[k+suff]=decode(m['fields'][k+suff],(t,n,3))
+        d[k+'_inlet']=np.asarray(m['waves'][k])
+    d.update({k:m[k] for k in ['steps','order','beats','elements']})
+    return d
+def pack(d):
+    def get(k,shape=None,integer=False):
+        x=np.asarray(d[k])
+        check(x.dtype.kind in 'ibuf' and np.all(np.isfinite(x)),k+' numeric values')
+        if shape is not None:check(len(shape)==x.ndim and all(i==j or j<0 for i,j in zip(x.shape,shape)),k+' shape')
+        if integer:check(np.all(x==np.floor(x)),k+' integers')
+        return x.astype('int64' if integer else 'float64')
+    def scalar(k,integer=True):
+        x=get(k,(),integer).item();check(x>0,k+' positive')
+        return x
+    ref=get('ref',(-1,-1,3));t,n,_=ref.shape
+    check(2<t<=120 and 4<=n<=80000 and n*t<=620000,'MRI array size')
+    spacing=get('spacing',(3,));normal=get('normal',(3,))
+    check(np.min(spacing)>0 and np.count_nonzero(normal)==1 and np.linalg.norm(normal)==1,'axes')
+    axis=np.flatnonzero(normal)[0]
+    period=scalar('period',False);counts=get('counts',(-1,),True);r=int(counts.sum())
+    check(0<len(counts)<=20 and min(counts)>0 and r<=4096 and n*r<=12000000,'upstream count')
+    indices=get('ids',(n,),True);up=get('inlet_ids',(r,),True)
+    check(min(np.r_[indices,up])>=0 and len(np.unique(np.r_[indices,up]))==n+r,'overlapping indices')
+    xyz=get('xyz',(n,3));upxyz=get('inlet_xyz',(r,3))
+    check(len(np.unique(np.round(np.vstack((xyz,upxyz)),5),axis=0))==n+r,'overlapping coordinates')
+    gap=min(float(np.linalg.norm(xyz-a,axis=1).min()) for a in upxyz)
+    check(gap>1.e-5,'zero gap')
+    level=get('level',(n,),True)
+    check(min(level)==0 and np.sum(level==0)>=3 and np.sum(level>0)>0,'section mask')
+    first=xyz[level==0,axis].mean()
+    check(np.max(np.abs((xyz[:,axis]-first)*normal[axis]/spacing[axis]-level))<1.e-4,'native slice mismatch')
+    flow=get('plane_flows',(len(counts),t));raw=flow.mean(0)
+    check(raw.mean()>0,'check direction of the inlet')
+    vertices=get('vertices',(-1,3));faces=get('faces',(-1,3),True);tags=get('tags',(len(faces),),True)
+    check(4<=len(vertices)<=65535 and 4<=len(faces)<=180000 and faces.min()>=0 and faces.max()<len(vertices),'surface size or connectivity')
+    check(4 in tags and set(tags).issubset({1,2,4}),'surface tags')
+    area=spacing.prod()/spacing[axis]
+    mesh={'x':array(vertices,'<f4'),'f':array(faces,'<u2'),'tags':array(tags,'u1'),'sac':array(get('surface_region',(len(vertices),),True),'u1'),
+          'centers':[upxyz.mean(0).tolist(),None,None,xyz[level>0].mean(0).tolist()]}
+    grid=hashlib.sha256(np.ascontiguousarray(indices,dtype='<i8').tobytes()+np.ascontiguousarray(xyz,dtype='<f8').tobytes()).hexdigest()
+    g=dict(schema='pg-mri/1',case='LOCAL',grid=grid,unit='m/s',length='mm',n=n,t=t,spacing=spacing.tolist(),level=level.tolist(),xyz=xyz.tolist(),
+           ids=indices.tolist(),normal=normal.tolist(),area=area,plane_mm=first,gap=gap,inlet_ids=up.tolist(),inlet_xyz=upxyz.tolist(),
+           counts=counts.tolist(),plane_flows=flow.tolist(),raw=raw.tolist(),inlet_peak=int(np.argmax(raw)),ref=array(ref),period=period,dt=period/t,
+           sac_candidates=scalar('sac_candidates'),neck_candidates=scalar('neck_candidates'),meshes={'base':mesh})
+    for k in ['eroded','interior']:
+        a=get(k,(n,),True);check(set(a).issubset({0,1}),k+' support');g[k]=a.tolist()
+    check(g['sac_candidates']>=np.sum(level>0) and g['neck_candidates']>=np.sum(level==0),'coverage')
+    arms=ARMS if 'generic' in d else METER
+    m=dict(schema='pg-cfd/1',case='LOCAL',grid=grid,key='local',unit='m/s',arms=list(arms),fields={},waves={},t=t,period=scalar('solver_period',False),
+           steps=scalar('steps'),order=scalar('order'),beats=scalar('beats'),elements=scalar('elements'),mesh='base')
+    for suffix in ('','_box','_previous'):
+        if suffix and not any(k+suffix in d for k in arms):continue
+        for k in arms:
+            y=get(k+suffix,(t,n,3));check(np.max(abs(y))<30,'expected m/s')
+            m['fields'][k+suffix]=array(y)
+    for k in arms:m['waves'][k]=get(k+'_inlet',(t,)).tolist()
+    check(np.max(abs(ref))<30 and np.any(ref[:,level>0]!=0),'MRI units or zero reference')
+    return {'format':'PGPAIR/1','mri':g,'solver':m}
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('source',type=Path);ap.add_argument('destination',type=Path);ap.add_argument('--template',action='store_true')
+    args=ap.parse_args();s=args.source;out=args.destination
+    check(s.stat().st_size<=80*1024**2,'input too large')
+    if args.template:
+        d=unpack(json.loads(s.read_bytes()));pack(d)
+        with out.open('xb') as f:np.savez_compressed(f,**d)
+    else:
+        with zipfile.ZipFile(s) as z:check(sum(x.file_size for x in z.infolist())<=155*1024**2,'expanded input too large')
+        with np.load(s,allow_pickle=False) as d:b=json.dumps(pack(d),allow_nan=False,separators=(',',':')).encode('utf8')
+        check(len(b)<=80*1024**2,'PGPAIR too large')
+        with out.open('xb') as f:f.write(b)
+    print('OK',out.name,hashlib.sha256(out.read_bytes()).hexdigest())
+if __name__=='__main__':main()
+

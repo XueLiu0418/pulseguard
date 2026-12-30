@@ -1,0 +1,84 @@
+{
+  "analytic": {
+    "cut_volume_mm3": 0,
+    "cut_area_mm2": 0,
+    "rim_length_mm": 0,
+    "P2_quad_signed": 1.1102230246251565e-16,
+    "P2_quad_divergence": 3.3306690738754696e-16,
+    "P2_quad_CV": 4.440892098500626e-16,
+    "P2_quad_positive": 4.440892098500626e-16,
+    "P2_quad_moment": 1.5543122344752192e-15,
+    "P1_linear_signed": 1.1102230246251565e-16,
+    "P1_linear_divergence": 5.898059818321144e-17,
+    "P1_linear_CV": 2.7755575615628914e-16,
+    "P1_signed_clip": 2.7755575615628914e-17,
+    "P1_positive_moment": 5.551115123125783e-17,
+    "P2_sign_signed": 5.551115123125783e-17,
+    "P2_sign_divergence": 2.220446049250313e-16,
+    "P2_sign_CV": 2.0816681711721685e-16,
+    "P2_positive_L5": 1.9261579048135413e-06,
+    "P2_moment_L5": 1.2935992403442786e-06,
+    "P2_positive_L2": 0.0005649351073200304,
+    "P2_moment_L2": 0.0006872855173452319,
+    "P2_positive_L4": 1.2374232472023294e-05,
+    "P2_moment_L4": 1.0895638267172103e-05,
+    "P2_positive_L7": 3.401783061907082e-07,
+    "P2_moment_L7": 3.5867349965079676e-07,
+    "footprint_area_mm2": 1.6653345369377348e-16,
+    "bounded_flux": 5.551115123125783e-17,
+    "random_divergence_theorem": 1.3322676295501878e-15
+  },
+  "max_signed_volume_difference_mm3": 2.220446049250313e-16,
+  "tetrahedra": 6,
+  "cube_edge_mm": 1,
+  "planes": 3,
+  "sign_offsets": 4,
+  "random_planes": 38,
+  "random_fields_per_plane_and_degree": 8,
+  "seed": 98637,
+  "counterexample": {
+    "mesh": "sub-023",
+    "cell_0based": 689,
+    "constraint_0based": 1,
+    "center_mm": [
+      29.97863770341456,
+      69.03370261899447,
+      16.928089692950685
+    ],
+    "barycentric": [
+      0.4808897246943728,
+      0.1618409025794163,
+      0.2078701325482023,
+      0.14939924017800857
+    ],
+    "basis_rows_xyz_RAS": [
+      [
+        -0.6764379065189781,
+        -0.6237282477748677,
+        -0.39165652241717636
+      ],
+      [
+        -0.7315039540722807,
+        0.6308105871576163,
+        0.2588048846263959
+      ],
+      [
+        0.08563716366649045,
+        0.46156372913992816,
+        -0.8829638725007961
+      ]
+    ],
+    "minimum_clearance_mm": 0.09184371730274739,
+    "support_radius_mm": 0.06888278797706054,
+    "B_mm_m_s": 0.011480464662843423,
+    "U0_m_s": 1.0,
+    "oriented_patch_ml_s": 0.000723023006398884,
+    "omitted_ml_s": -0.000723023006398884,
+    "complete_plane_ml_s": 0.0,
+    "stokes_line_ml_s": 0.000723023006398884,
+    "formula_ml_s": 0.0007230230063988841,
+    "patch_residual_pct": 100.0,
+    "complete_plane_residual_pct": 0.0,
+    "peak_m_s": 0.2862167011199731
+  }
+}

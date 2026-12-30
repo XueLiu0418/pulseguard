@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-28T20:27:00.873665+00:00",
+  "purpose": "Secondary mathematical diagnostic. No changes to primary design or outcomes.",
+  "design": "d0fe41acf6150b1a51c0ffeb06887b3d144cdaee754bf2b9f38e75c770ad7824",
+  "solver_jobs_checked": [
+    "007/job_double",
+    "007/job_refined",
+    "007/job_short",
+    "007/job_standard",
+    "111/job_double",
+    "111/job_refined",
+    "111/job_short",
+    "111/job_standard"
+  ],
+  "files": {
+    "pair_margin.py": "c836719715d9fbed7e3a437948045a997bb20c29dd841b7c78a3435769886f2d",
+    "paired/margin_protocol.md": "63c15b896eac44a765784dfcbc944cffcea62331429aed302aa2224d500d06f4"
+  }
+}

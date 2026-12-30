@@ -1,0 +1,38 @@
+PulseGuard   Paired in vivo MRI comparison
+PGPAIR/1   Offline guide
+
+This tool compares three-component MRI observations with computed velocities at the same voxel centers and phases. Complete registration, expert review, temporal alignment, CFD and spatial interpolation before import. Never pair one person's inflow with another person's sac measurements as a same-subject test. Use only authorized, de-identified research data. The local study does not alter published results.
+
+1. Review a published run
+Open In vivo and choose a run. Use PGPAIR below the views to save the data. Reopen the .pgpair file via the folder icon at the top. Computation runs in the browser. Reloading clears the selection. Local files remain marked Unverified and do not inherit published solver records. Clear local data removes the imported file from the page.
+
+2. Convert independent research data
+Download pgpair.py in the same dialog. Use Python 3.10 or later with NumPy. The first command unpacks a downloaded PGPAIR file into a working template. Replace example.pgpair with its actual name.
+
+python pgpair.py --template example.pgpair template.npz
+python pgpair.py study.npz study.pgpair
+
+Write study.npz with numpy.savez_compressed using numeric arrays without pickle. Include only the study's own measurements, indices, masks and settings. Remove identifiers from names and data. The converter will not overwrite the destination. The file limit is 80 MiB.
+
+3. Numeric fields
+T is an integer from 3 to 120. Phases are equally spaced, without a duplicate endpoint. N is the count of section and sac voxels on common support, at least four. T × N cannot exceed 620000. P is the number of inlet planes. R is the total count of upstream voxels. All coordinates must be in one Cartesian frame in mm. All velocities use its XYZ components in m/s.
+
+ref[T,N,3]   MRI velocity held out from flow modeling.
+ids[N], inlet_ids[R]   Disjoint nonnegative integer voxel indices in the same acquisition.
+xyz[N,3], inlet_xyz[R,3]   Corresponding voxel centers. Omit names, accession numbers and source headers.
+spacing[3]   Native grid pitch. normal[3] is the signed Cartesian unit axis toward the dome.
+level[N]   Integer slice numbers. Slice 0 contains at least three section pixels. Positive values are sac voxels beyond the section.
+eroded[N], interior[N]   Binary masks for six-neighbor erosion and coverage of all eight quadrature locations on both meshes. Use all zeros when unavailable to disable the corresponding options.
+sac_candidates, neck_candidates   Counts of sac and section candidates before restriction to common support.
+period, solver_period   MRI and CFD cycle lengths in s. Comparisons match fractional phase.
+counts[P], plane_flows[P,T]   Upstream voxel counts summing to R and signed plane fluxes in mL/s. The MRI trace is the mean across planes.
+vertices[V,3], faces[F,3]   Surface vertices in mm and outward-oriented zero-based triangle connectivity. V ≤ 65535. Include boundary vertices only.
+tags[F]   Face tags 1 for inlet, 2 for outlets and 4 for walls. surface_region[V] is a binary sac indicator used only for viewing.
+steps, order, beats, elements   Time steps per beat, velocity element order, simulated beats and volume element count.
+
+Each arm K needs a velocity array K[T,N,3] and an inlet waveform K_inlet[T] in mL/s. The three-arm comparison uses generic for the generic trace, scaled for that trace scaled to the measured mean, and measured for the proximal MRI trace. The two-plane comparison uses proximal and distal. Use an identical ordering of voxels and phases for all arrays.
+Optional arrays K_box[T,N,3] contain the equal-weight average at all eight combinations of ±¼ pitch along each axis, with zero extension outside the domain. K_previous[T,N,3] holds center velocities for the previous beat. Supply optional arrays for all arms or omit the group.
+
+4. Reading the results
+Vector RMSE takes the square root of the mean squared norm of three-component differences over selected sac voxels and phases, converted to mm/s. Jet directions use velocities weighted by positive normal velocity on the section. Mean 3D angle uses the phases with a defined direction in MRI and every arm. Color limits, camera focus and display slice do not affect scoring. Moving the geometric section changes the scoring region. Coordinate and index checks cannot establish clinical independence. Shared acquisition, spatial interpolation and preprocessing can induce dependence. Research use only.
+

@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-28T20:05:45+00:00",
+  "source": "https://rocklandsample.org/accessing-the-neuroimaging-data-releases",
+  "bucket": "https://fcp-indi.s3.amazonaws.com/",
+  "prefix": "data/Projects/RocklandSample/RawDataBIDSLatest/",
+  "api": "ListObjectsV2",
+  "pages": 113,
+  "key_sha256": "cf824b48283dcaa2ec7f51a71910366b57ef0ae77c835dae2c1057cfb2998b50",
+  "key_count": 112718,
+  "nifti": 24756,
+  "suffix": {
+    "T1w": 2455,
+    "dwi": 2352,
+    "bold": 16450,
+    "T2w": 1136,
+    "FLAIR": 2360,
+    "defaced": 3
+  },
+  "folders": {
+    "anat": 5954,
+    "dwi": 2352,
+    "func": 16450
+  },
+  "screen": "(?i)(?:^|[./_-])(?:mra|tof|pcvipr|pc-?mri|4d[-_]?flow|flow|venc|velocity|angio|angiography)(?:[._/-]|$)",
+  "additional": [
+    "angiogra",
+    "angio",
+    "4dflow",
+    "venc",
+    "pcvipr",
+    "phasecontrast",
+    "velocit",
+    "timeofflight"
+  ],
+  "matched": 0
+}

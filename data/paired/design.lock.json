@@ -1,0 +1,212 @@
+{
+  "utc": "2026-12-28T13:59:12.651002+00:00",
+  "reference_values": "sealed",
+  "inputs": {
+    "work/release/paired/preanalysis.md": "c92e2a02f06aff62b6c255e33098894a1571e479b05ba5d88d5a8451c324402f",
+    "work/release/paired/extension.md": "21245eb32f5d912f502d661880dbf520c91afa9ad63b18c8701b57c1368b0870",
+    "work/release/paired/computation.md": "4f8abaa524927b3201c68782b0cf91bd6b6737b8503d5210b2c5e99028e13117",
+    "work/release/paired/mri.zip": "1ec6d82b94a94dc1c387a251d166a8aa4454ca0e6fe97ee007624dcc18441e4f",
+    "work/release/paired/companion/ReadMe.md": "378a15995a24765680d3038cd531e0f307ef3d610695d0b2cec07666d523d3b2",
+    "work/release/purd_align.py": "20296c8978e582206a59da8dea1e7a6dcd18777141d5e1d1d725e957cf63e0f1",
+    "work/release/purd_flow.py": "5d8514dfb788796f18faf3884e66cf0d53febad29ec4d1d015a7b8e8a4ed2e52",
+    "work/release/purd_mesh.py": "bfd904c61f2c936c6f0e91c6a29a33f3aa28873880b35a6db79732e1953939c0",
+    "work/release/purd_samples.py": "b49d72b1d5651df6ee9e70ac90a65a289c9d2705cd9815a6f4bf6690de1d18a7",
+    "work/release/purd_solve.py": "2fe167015a5bd56edf902d39030b69d143ecaa1f417d9b1ca00265f7cc84bae4",
+    "work/release/purd_support.py": "870df5dfcca602b1495809aa6c7c1f02820c711daa9b3c01953acaf6892b62b1",
+    "work/release/purd_design.py": "0b3f0e99636c97eee31f51dbec473c1c421f3a55195cdd70a0903cef17fcdd00",
+    "work/release/bench_mesh.py": "14de982c93eb7e8b381857d09410eec80a26bb747fc293b1682b8f7530396814",
+    "work/release/interfaces.py": "5d72a2e06a4b82e444d8f8432810b3af41666bb819e8fda91cd5c72c8d007605",
+    "work/release/bench_support.py": "ad6fd0b2b2bdc1f5ab0c0480d371e4358bed2645ea5040c6795c1322e623b231",
+    "work/release/bench_inputs.py": "2c1c03c44a39492b0baf7423f795c26e12e90e1834dcd3038539665e67347fa6",
+    "outputs/PulseGuard/agent/meshsolver/MeshPair.java.template": "537a5297166facc156196d925a4dd83edc9a4aaf57923ce5f98cdae2958af12c",
+    "outputs/PulseGuard/agent/meshsolver/__init__.py": "79904f68cfdd5ff72d2d22d77b247a2a767b95d892b7ec6afd6947dca4cf5c7b",
+    "outputs/PulseGuard/data/sim/inlet80.csv": "d313ddc872ac5e5cceec1083b9525ef82cb259462ec006944a4c8fbd236b0adc",
+    "work/release/paired/007/inflow.json": "766a61dce743627ddf5fb8bbad0468e3e61448d6d170b053710c86fc91cc33b0",
+    "work/release/paired/007/samples.json": "ec4c218efa63fcf2f04b71b15a8ee04ae3de1eb6ceded62e52bd2d488472a8a9",
+    "work/release/paired/007/samples.npz": "6833e7193cbfec81696b68fb28d284daa2db61f3e3e34895c51a4f0c8d7ca646",
+    "work/release/paired/007/base/mesh.npz": "b4732b6aa847ea15f13f5fc676e92f1aab804f4c6683fd3aa5a1f5f19d6b7bc7",
+    "work/release/paired/007/base/mesh_info.json": "9231bf0eb6cd778443c1d7be7a3558267014791338d8fbb65d56011af07e5ead",
+    "work/release/paired/007/fine/mesh.npz": "7b2a7a3de7746514f981ffa9dfee84813c5b88a7573ac702c37e97ffb6c40f9b",
+    "work/release/paired/007/fine/mesh_info.json": "927f53afb45f858c33d60e08e1d85e93bf60f49b215794db72b14292a45e790e",
+    "work/release/paired/companion/ICA/basic_info.mat": "f9754bbb6ad92e148034f72fce76f57628cce6b8d7d04f5746fbc7618bd9d3b2",
+    "work/release/paired/companion/ICA/Library_grid.mat": "0532c4b700c4023336b7b9917f7759641341021fbc38d87ed5392fa537901b4f",
+    "work/release/paired/companion/ICA/MRI_grid.mat": "6527708537382bb40b7f76c75f90697dfdbb70f56ff80f1bf86cf6bc6d3ed2e5",
+    "work/release/paired/companion/ICA/wall_points.mat": "ce1b052d3a971ae3284dab876e0d4076eebaab5eb9f29a1afeb0dd0c639112b1",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_000.mat": "11dac04e9b5f9cff947b2c6e9b67ffae119b6081e21b98ba69e9aef4b2db6323",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_001.mat": "48f7df99abc62098b258685d51fe6701b5bca695a431c7aff58f7cf03ff41420",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_002.mat": "5faaf5d25b5f3d10e78e05edb51965d0cfdc59c99cfe4e02fb64a21d5899b2f0",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_003.mat": "a451a7aff3b3da495bff271264f613864a85da1db8aba8479d10fa91bbefe89b",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_004.mat": "9a939324a27c073a5e0861664ac44c7d3ee93070f3bb909c711393fae5b4e52c",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_005.mat": "35a41259a9762612ab58f316303a9a135b4eb5f600e82364634cc2b53c8fc696",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_006.mat": "d28d4e85edf40f4ee4585f825195c2f11fc823297bd9d32708b7bf52219010b7",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_007.mat": "d0c69996fafcf7515d04eb57baf0410edc671020c493ee9c2b71b6d9a6600a4e",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_008.mat": "c25f04d96be7738856383c951436f7885a852d926f3e4a4716382b7f92f6d406",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_009.mat": "4efb3cea78ea0972b9af45a9bfbcc8db4e4cf9cc97624341e382f5577d19c57c",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_010.mat": "f3a7941e8db6fa4efb0eeb44f93334b8864a5c8278a47825c8f0fb99fade354c",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_011.mat": "54d983ea64c6833e903e86459d03cd212a1678d880f52ca62b5a9867c032ca02",
+    "work/release/paired/companion/ICA/sealed/MRI_velocity_012.mat": "70d0aad042e2ef7d73bf10766e5f0baa626e0718a1faa2bdb012272ff1036a57",
+    "work/release/paired/111/inflow.json": "0959ac097a884e742f70a7c4e6b0ef2d4494b7ae0ac5aef078e910f376f04ca3",
+    "work/release/paired/111/samples.json": "b95cd50a207dc2201bf6d43dd0d03baaeda63f636bcf7cb6a242119ddbfd9660",
+    "work/release/paired/111/samples.npz": "7217a5bbc2b06ea3e7e55ab2ded6176d4eee21fc6e9469a9db2fdca649dd8f50",
+    "work/release/paired/111/base/mesh.npz": "73e7bcf7325728295df342dd058b9a3637f78c1e534de32075aaa51186f863e7",
+    "work/release/paired/111/base/mesh_info.json": "44a0ba97296f670277af4fa035fa116e184cfa94f7b53077c44aaf3718c5f7eb",
+    "work/release/paired/111/fine/mesh.npz": "c86dce653bd35785c7ebfefec7d7bf969a897184640fd1a53cdd2688fac06c70",
+    "work/release/paired/111/fine/mesh_info.json": "c7f807a6e542e01e8acffa9ffc29ce13ef56ca222198bdbf5a55dc5f59fba2fa",
+    "work/release/paired/companion/BT/basic_info.mat": "576d386d9b04664853b89cf281762b3caa852cfd6bfaec5b9d34cc39e892cdbc",
+    "work/release/paired/companion/BT/Library_grid.mat": "00021b67cf06b32280e0d6e2ff4e584620a522d850fd5c1a3ed55da3de00923f",
+    "work/release/paired/companion/BT/MRI_grid.mat": "b7480341da2ec18f5d78ccecd3cc7c0a6b88c9c7303b26b51fc44ccbc788ecd8",
+    "work/release/paired/companion/BT/wall_points.mat": "6e8c938ecf0bd112d57ffc55e343adbf9b5bf2fa61229f2ae8a837de976861f1",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_000.mat": "744baaa0d8ad7a88f5bc456263d95d4ff2e4289b8a8c6714495da9ffb23c5d3e",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_001.mat": "78a4b1af1381e0e6db6dcc85848d95e872d60af542508cbda155378129548664",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_002.mat": "cc5d9a6d981b182e9b023fee94b64e761344273fc2b438a8b68e66e07dafcddf",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_003.mat": "9048a7cea0529c6aef33f79e25844586a0db16c6c9a42c6d90f8e46d4c3baccf",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_004.mat": "70087c92e0ee66ac9a5f826c9639fcf44c35ebf87ae2c2aab6562c08c8920d1f",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_005.mat": "24d5b22a249897ce04f6fc990bc6b9e730b7008ccbe39fdb7cfdfd27f9e929ca",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_006.mat": "584422cfa3e2b89a91f61c6d286feec4455c3b3bf269492a07c9139cd4cb2744",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_007.mat": "af3dad3d286299e1f5ad3da9c55f7f00fbce565283f6da11feed641934e025c3",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_008.mat": "8a26bb07190219f8e460423f4700a0aa7794c43557bb55462c9132203afcd2bf",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_009.mat": "3d8eeb43e0a3c3589ea62eb757905d057fea91b3878869fa308de8e33d5966e3",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_010.mat": "36b0dc25b1e805c196b61c2b52ac287f9aa8031373334236d12fed81e55e7ba9",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_011.mat": "4459b4734a5deb6bed568a20ab3fa5c6d466c9d48da30af40cc06071b358a75f",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_012.mat": "270a9b7c6310ad786c6ce3e789655a416c04a3ff1ef3cda647b742f5791bba85",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_013.mat": "ab00b45210c0b8390cd83241cb5e4b6d288b56040c9c574ae0dc6d42107a3de3",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_014.mat": "ac50f3d9a153de35caf9f8ed30f5686ff89ecec780db9f40aaf8d68c3a4088a7",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_015.mat": "76bea91cc8ce71923d5b7b8b8deeecdd53860ae961c1a7be97de97e7f0728fd1",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_016.mat": "09cc819c221a6ce3e44ad03d09d8271468dcdeda10be75356b93a51a061ace74",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_017.mat": "b0ba692518e805ec51d569132a7e457bcaac8f4ad18e82bcf9db31c73cbbc6c3",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_018.mat": "dbf31947b8d05be735907621cb3b4d3af115597e69235fb8589956051cc0cfea",
+    "work/release/paired/companion/BT/sealed/MRI_velocity_019.mat": "60ff32e34091b08380a1cf9435558258fce38b7282fc77409c78b2004fac6933"
+  },
+  "jobs": [
+    {
+      "case": "111",
+      "tag": "standard",
+      "sha256": "0628864e0a84a8d0720a09eb0b3ff3de11eb8cded2fab04ccb73e2a6abb90701",
+      "phases": 20,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "007",
+      "tag": "standard",
+      "sha256": "3826c77e42796c0b54d5aee7edd6c742cb842027acb50c19ee7d568edb759952",
+      "phases": 13,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "111",
+      "tag": "refined",
+      "sha256": "035d1db708f7852402ec8db6ff3acc523f8af14c1ea06c4e1ce3f14d617707bc",
+      "phases": 20,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "007",
+      "tag": "refined",
+      "sha256": "0b70542f8413b815df12371e0f0283b8a4aaae2d3a74fb55aea7184c38f83f31",
+      "phases": 13,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "111",
+      "tag": "double",
+      "sha256": "e3fd87060e4823d7c8be81e847c8aada934722a8e3a5b0f07ecb55972a36f14c",
+      "phases": 20,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "007",
+      "tag": "double",
+      "sha256": "cff773ee0d8dcd96bb3672b729392f0a1ff11a01f37a662991b2f64418259bd6",
+      "phases": 13,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "111",
+      "tag": "short",
+      "sha256": "61fe099b61446d44e8ec22a3d0271d8aa74bc6f14b79d6247280e6cb2efc4399",
+      "phases": 20,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "007",
+      "tag": "short",
+      "sha256": "dd4c30f91589c8e20afa57f33cd3703c32d96dba47bb68e39d7cfa67673763e5",
+      "phases": 13,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "111",
+      "tag": "quadratic",
+      "sha256": "fc43a64a9a140d07efe5d85233a9ab27855cf8a652f0899e5cbd932c4cc51440",
+      "phases": 20,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "007",
+      "tag": "quadratic",
+      "sha256": "8efbdd8f3c09bf193b03acb1e66d5217337def9884fbb9b3763587292e90a308",
+      "phases": 13,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ]
+    },
+    {
+      "case": "111",
+      "tag": "meter",
+      "sha256": "afad50d60802cce7b51cbbb7a688dc06e30c831d496c68576209d3e94c29e085",
+      "phases": 20,
+      "arms": [
+        "proximal",
+        "distal"
+      ]
+    },
+    {
+      "case": "007",
+      "tag": "meter",
+      "sha256": "e340c0b0049b8de8d71809858cdd652f66a669450d608d29ca9df197c4a08f80",
+      "phases": 13,
+      "arms": [
+        "proximal",
+        "distal"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "credit": "Wenhao Ding, Yiying Sheng, Simão Castro, Hwa Liang Leo and Choon Hwai Yap. AneuG-Flow. NeurIPS 2025.",
+  "url": "https://huggingface.co/datasets/whding123/AneuG-Flow/tree/2253227047eab52ae5aba79b6b68cad71f368462",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "scope": "Synthetic CFD. Exploratory application benchmark. Separate from both patient and phantom sources.",
+  "modifications": "Coordinate conversion, deterministic subsampling, neighbour lookup, file reformatting and comparison to point predictions. Adapted data and visualizations are CC BY-SA 4.0.",
+  "study": "0ff2006edb2471359d33453cfd69dff23915a4e0826b83c3e75980f425b52e6f",
+  "components": {
+    "stable_11": {
+      "nearest": {
+        "speed_rms_m_s": 0.3342071775603138,
+        "direction_rms_m_s": 0.1273000087868111,
+        "rmse_m_s": 0.3576307170391752,
+        "direction_pct": 12.670309989137436,
+        "relative_L2_pct": 90.73218856664026
+      },
+      "129": {
+        "speed_rms_m_s": 0.22723724837144588,
+        "direction_rms_m_s": 0.24283895836578218,
+        "rmse_m_s": 0.3325770989524194,
+        "direction_pct": 53.31532259530916,
+        "relative_L2_pct": 84.37599629282303
+      },
+      "230": {
+        "speed_rms_m_s": 0.2241671758981922,
+        "direction_rms_m_s": 0.23360712875781844,
+        "rmse_m_s": 0.3237641322886863,
+        "direction_pct": 52.06126473226794,
+        "relative_L2_pct": 82.14011521475065
+      },
+      "331": {
+        "speed_rms_m_s": 0.2224885881260323,
+        "direction_rms_m_s": 0.22245931116431134,
+        "rmse_m_s": 0.3146256775439949,
+        "direction_pct": 49.99342013713495,
+        "relative_L2_pct": 79.82165664953682
+      },
+      "ensemble": {
+        "speed_rms_m_s": 0.22196885168235633,
+        "direction_rms_m_s": 0.22768853066365585,
+        "rmse_m_s": 0.3179815059291363,
+        "direction_pct": 51.27180246752991,
+        "relative_L2_pct": 80.67304228094659
+      }
+    },
+    "stable_10002": {
+      "nearest": {
+        "speed_rms_m_s": 0.35445767496481845,
+        "direction_rms_m_s": 0.14472800397493285,
+        "rmse_m_s": 0.38286608425928004,
+        "direction_pct": 14.28931308539356,
+        "relative_L2_pct": 84.79295046123192
+      },
+      "129": {
+        "speed_rms_m_s": 0.17305613116321203,
+        "direction_rms_m_s": 0.1448972674194894,
+        "rmse_m_s": 0.22570698402755698,
+        "direction_pct": 41.21263619582399,
+        "relative_L2_pct": 49.987089225803686
+      },
+      "230": {
+        "speed_rms_m_s": 0.17985084387467726,
+        "direction_rms_m_s": 0.1463166401570379,
+        "rmse_m_s": 0.2318509979044295,
+        "direction_pct": 39.826257828533,
+        "relative_L2_pct": 51.347797540573005
+      },
+      "331": {
+        "speed_rms_m_s": 0.1773098091643453,
+        "direction_rms_m_s": 0.14735993414770437,
+        "rmse_m_s": 0.23055090244437218,
+        "direction_pct": 40.853115749267694,
+        "relative_L2_pct": 51.059866761452696
+      },
+      "ensemble": {
+        "speed_rms_m_s": 0.17565825718742356,
+        "direction_rms_m_s": 0.14054453023786218,
+        "rmse_m_s": 0.22496352659466026,
+        "direction_pct": 39.030460331175206,
+        "relative_L2_pct": 49.82243648723686
+      }
+    },
+    "stable_10005": {
+      "nearest": {
+        "speed_rms_m_s": 0.3010942611639205,
+        "direction_rms_m_s": 0.13634826064654373,
+        "rmse_m_s": 0.3305277632623104,
+        "direction_pct": 17.01701238471456,
+        "relative_L2_pct": 80.36750860811229
+      },
+      "129": {
+        "speed_rms_m_s": 0.16783766221725416,
+        "direction_rms_m_s": 0.1556565660784882,
+        "rmse_m_s": 0.22890707158561538,
+        "direction_pct": 46.23985586492835,
+        "relative_L2_pct": 55.65853489746006
+      },
+      "230": {
+        "speed_rms_m_s": 0.1675307117330266,
+        "direction_rms_m_s": 0.17879591816576412,
+        "rmse_m_s": 0.24501942724305648,
+        "direction_pct": 53.24933138195921,
+        "relative_L2_pct": 59.57623872123449
+      },
+      "331": {
+        "speed_rms_m_s": 0.1807410717735673,
+        "direction_rms_m_s": 0.17197479199593865,
+        "rmse_m_s": 0.24948479734826826,
+        "direction_pct": 47.516168380541096,
+        "relative_L2_pct": 60.66198917931087
+      },
+      "ensemble": {
+        "speed_rms_m_s": 0.15609556925266935,
+        "direction_rms_m_s": 0.1545709418289095,
+        "rmse_m_s": 0.21967704203715271,
+        "direction_pct": 49.50925167332399,
+        "relative_L2_pct": 53.414262065829554
+      }
+    }
+  },
+  "method": "RMS speed difference and direction contribution from dot products of synthetic velocity vectors. Post hoc."
+}

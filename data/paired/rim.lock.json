@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-28T14:36:25.959766+00:00",
+  "design": "d0fe41acf6150b1a51c0ffeb06887b3d144cdaee754bf2b9f38e75c770ad7824",
+  "jobs": [
+    {
+      "case": "111",
+      "tag": "rim",
+      "sha256": "a2bc515233e88bc3b84a3399db45664c7445da6566c06f7af7b854103194917a",
+      "phases": 20,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ],
+      "gain": 0.7823595171103727
+    },
+    {
+      "case": "007",
+      "tag": "rim",
+      "sha256": "68dbdde170dae6c52f9ceee6b3c3252088e0cc286cb7eac0ccacc305cb382c4f",
+      "phases": 13,
+      "arms": [
+        "generic",
+        "scaled",
+        "measured"
+      ],
+      "gain": 0.7597126404469385
+    }
+  ],
+  "files": {
+    "purd_rim.py": "1189b3b3e688d69e71734b90a38ef38e95f462ed433ecf67946916f89aed928e",
+    "purd_wall.py": "05f9abe713774479556992717b66ea89b85f097a2edcd6f6ff1b1d9a60fa6931",
+    "paired/rim_protocol.md": "ad925f497946a1e171c07d8847ae1e8d9609d595ee890c23874a3a7550db4a4d"
+  }
+}

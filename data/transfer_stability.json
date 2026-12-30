@@ -1,0 +1,354 @@
+{
+  "008-1-1": {
+    "cuts": [
+      [
+        0,
+        4.9
+      ],
+      [
+        1,
+        3.65,
+        [
+          -0.09,
+          0.99,
+          -0.19
+        ]
+      ],
+      [
+        2,
+        2.06,
+        [
+          -0.23,
+          -0.08,
+          0.97
+        ]
+      ]
+    ],
+    "tests": [
+      {
+        "index": -1,
+        "shift_mm": 0,
+        "minimum_margin": 0.3516005321879143,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.3516005321879143,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.3516005321879143,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.3516005321879143,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.3516005321879143,
+        "issue": []
+      },
+      {
+        "index": 2,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.251600532187914,
+        "issue": [
+          "Margin"
+        ]
+      },
+      {
+        "index": 2,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.4516005321879142,
+        "issue": []
+      }
+    ],
+    "eligible": false
+  },
+  "044-1-1": {
+    "cuts": [
+      [
+        1,
+        7.4
+      ],
+      [
+        0,
+        4.0,
+        [
+          0.03,
+          1,
+          0.09
+        ]
+      ],
+      [
+        2,
+        6.0
+      ]
+    ],
+    "tests": [
+      {
+        "index": -1,
+        "shift_mm": 0,
+        "minimum_margin": 0.8153909722765404,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.8153909722765404,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.8153909722765404,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.7153909722765399,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.9153909722765405,
+        "issue": []
+      },
+      {
+        "index": 2,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.8153909722765404,
+        "issue": []
+      },
+      {
+        "index": 2,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.8153909722765404,
+        "issue": []
+      }
+    ],
+    "eligible": true
+  },
+  "049-1-1": {
+    "cuts": [
+      [
+        1,
+        8.0
+      ],
+      [
+        0,
+        7.0
+      ],
+      [
+        2,
+        7.0
+      ]
+    ],
+    "tests": [
+      {
+        "index": -1,
+        "shift_mm": 0,
+        "minimum_margin": 1.622298782000223,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": -0.1,
+        "minimum_margin": 1.622298782000223,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": 0.1,
+        "minimum_margin": 1.622298782000223,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": -0.1,
+        "minimum_margin": 1.522298782000223,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": 0.1,
+        "minimum_margin": 1.7222987820002231,
+        "issue": []
+      },
+      {
+        "index": 2,
+        "shift_mm": -0.1,
+        "minimum_margin": 1.622298782000223,
+        "issue": []
+      },
+      {
+        "index": 2,
+        "shift_mm": 0.1,
+        "minimum_margin": 1.622298782000223,
+        "issue": []
+      }
+    ],
+    "eligible": true
+  },
+  "050-1-1": {
+    "cuts": [
+      [
+        0,
+        6.8
+      ],
+      [
+        2,
+        7.0
+      ],
+      [
+        4,
+        6.8,
+        [
+          -0.89,
+          0.26,
+          0.37
+        ]
+      ]
+    ],
+    "tests": [
+      {
+        "index": -1,
+        "shift_mm": 0,
+        "minimum_margin": 0.36075602637861337,
+        "issue": [
+          "Require three separate cuts and a simple lumen"
+        ]
+      },
+      {
+        "index": 0,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.36075602637861337,
+        "issue": [
+          "Require three separate cuts and a simple lumen"
+        ]
+      },
+      {
+        "index": 0,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.36075602637861337,
+        "issue": [
+          "Require three separate cuts and a simple lumen"
+        ]
+      },
+      {
+        "index": 1,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.36075602637861337,
+        "issue": [
+          "Require three separate cuts and a simple lumen"
+        ]
+      },
+      {
+        "index": 1,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.36075602637861337,
+        "issue": [
+          "Require three separate cuts and a simple lumen"
+        ]
+      },
+      {
+        "index": 2,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.26075602637861284,
+        "issue": [
+          "Margin",
+          "Require three separate cuts and a simple lumen"
+        ]
+      },
+      {
+        "index": 2,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.460756026378613,
+        "issue": [
+          "Require three separate cuts and a simple lumen"
+        ]
+      }
+    ],
+    "eligible": false
+  },
+  "024-1-1": {
+    "cuts": [
+      [
+        0,
+        8.0
+      ],
+      [
+        1,
+        6.75,
+        [
+          -0.33,
+          -0.37,
+          0.88
+        ]
+      ],
+      [
+        3,
+        5.4,
+        [
+          0.1,
+          -0.93,
+          -0.38
+        ]
+      ]
+    ],
+    "tests": [
+      {
+        "index": -1,
+        "shift_mm": 0,
+        "minimum_margin": 0.5098989779828318,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.5098989779828318,
+        "issue": []
+      },
+      {
+        "index": 0,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.5098989779828318,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.5098989779828318,
+        "issue": []
+      },
+      {
+        "index": 1,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.5098989779828318,
+        "issue": []
+      },
+      {
+        "index": 2,
+        "shift_mm": -0.1,
+        "minimum_margin": 0.4098989779828317,
+        "issue": []
+      },
+      {
+        "index": 2,
+        "shift_mm": 0.1,
+        "minimum_margin": 0.6098989779828319,
+        "issue": []
+      }
+    ],
+    "eligible": true
+  }
+}
